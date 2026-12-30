@@ -54,7 +54,7 @@ internal static unsafe partial class LoadedSkeleton
         return true;
     }
 
-    internal static string Play(nint actor, Target expected, StretchClip clip, double seconds,
+    internal static string Play(nint actor, Target expected, StretchClip clip, double seconds, float turn,
         ref byte[]? lastHead, ref int changes)
     {
         if (!Resolve(actor,out var now,out var reason)) return reason;
@@ -62,7 +62,7 @@ internal static unsafe partial class LoadedSkeleton
         if (!SafeMemory.ReadBytes(now.Buffer,48*StretchClip.Bones,out var bytes)) return "Pose read failed.";
         var head=bytes.AsSpan(12*48,12);
         if (lastHead!=null && !head.SequenceEqual(lastHead)) changes++;
-        if (!clip.Apply(seconds,MemoryMarshal.Cast<byte,StretchClip.Transform>(bytes.AsSpan())))
+        if (!clip.Apply(seconds,MemoryMarshal.Cast<byte,StretchClip.Transform>(bytes.AsSpan()),turn))
             return "Unexpected pose transform.";
         if (!Resolve(actor,out var current,out reason)) return reason;
         if (current!=now) return "Pose buffer changed during sampling.";
@@ -78,6 +78,7 @@ public sealed partial class Plugin
     private LoadedSkeleton.Target stretchTarget;
     private long stretchStart;
     private Vector3 stretchOrigin;
+    private float stretchTurn;
     private string stretchStatus="";
     private byte[]? lastHead;
     private int stretchFrames, headChanges;
@@ -129,6 +130,8 @@ public sealed partial class Plugin
         using var buffer=new MemoryStream();
         stream.CopyTo(buffer);
         stretchOrigin=dog.Position;
+        stretchTurn=stretchSource=="/stretch" && objects.LocalPlayer is { } owner && owner.IsValid()
+            ? StretchClip.FacingDelta(owner.Position-stretchOrigin,dog.Rotation) : 0;
         lastHead=null;
         stretchFrames=headChanges=0;
         var clip=new StretchClip(buffer.ToArray());
@@ -168,7 +171,7 @@ public sealed partial class Plugin
             { EndStretch("Rafi is no longer available."); return; }
             if (!(Vector3.DistanceSquared(stretchOrigin,dog.Position)<0.0025f))
             { EndStretch("Rafi moved."); return; }
-            var error=LoadedSkeleton.Play(dog.Address,stretchTarget,stretch!,elapsed,ref lastHead,ref headChanges);
+            var error=LoadedSkeleton.Play(dog.Address,stretchTarget,stretch!,elapsed,stretchTurn,ref lastHead,ref headChanges);
             if (error.Length!=0) { EndStretch(error); return; }
             stretchFrames++;
             stretchStatus=$"Local stretch {elapsed:F1} / {StretchClip.Duration:F2} s";

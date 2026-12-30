@@ -43,12 +43,27 @@ internal sealed class StretchClip
         }
     }
 
-    // Retain the game's root placement, scale and unused vector components.
-    internal bool Apply(double seconds, Span<Transform> pose)
+    // Snapshot one horizontal heading at emote start. Avoid jitter when nearly coincident.
+    internal static float FacingDelta(Vector3 toOwner, float heading)
     {
-        if (!(seconds>=0 && seconds<Duration) || pose.Length!=Bones) return false;
+        if (!float.IsFinite(heading) || !float.IsFinite(toOwner.X) || !float.IsFinite(toOwner.Z) ||
+            toOwner.X*toOwner.X+toOwner.Z*toOwner.Z<0.04f) return 0;
+        return MathF.IEEERemainder(MathF.Atan2(toOwner.X,toOwner.Z)-heading,MathF.Tau);
+    }
+
+    // Retain the game's root placement, scale and unused vector components.
+    internal bool Apply(double seconds, Span<Transform> pose, float turn=0)
+    {
+        if (!float.IsFinite(turn) || !(seconds>=0 && seconds<Duration) || pose.Length!=Bones) return false;
         foreach (var t in pose) if (!t.Valid) return false;
         var root=pose[0];
+        // Rotate the complete sampled pose as one unit, never lerp across a half turn.
+        // Leave the native blend windows unrotated to keep the feet and spine intact.
+        if (turn!=0)
+        {
+            float t=(float)Math.Clamp((Math.Min(seconds,Duration-seconds)-0.35)/0.70,0,1);
+            root.Rotation=Quaternion.CreateFromAxisAngle(Vector3.UnitY,turn*t*t*(3-2*t))*root.Rotation;
+        }
         var frame=seconds*Fps;
         int first=Math.Min((int)frame,Frames-2);
         float fraction=(float)(frame-first);

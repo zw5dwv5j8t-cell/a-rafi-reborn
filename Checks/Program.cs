@@ -1,3 +1,4 @@
+using System.Numerics;
 using ARafiReborn;
 using Newtonsoft.Json;
 using System;
@@ -217,6 +218,32 @@ byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(Ap
     float bow=pose[12].Position.Y;
     clip.Apply(124/24d,pose);
     Check(pose[12].Position.Y>bow+0.1f && pose[0].Position==System.Numerics.Vector3.Zero,"front bow then rear stretch");
+    Check(StretchClip.FacingDelta(Vector3.UnitY,1)==0 && StretchClip.FacingDelta(Vector3.UnitZ,float.NaN)==0,"ignore overlapping or invalid headings");
+    Check(Math.Abs(StretchClip.FacingDelta(Vector3.UnitX,0)-MathF.PI/2)<1e-5f,"face owner to right");
+    Check(Math.Abs(StretchClip.FacingDelta(new Vector3(-.01f,0,-1),MathF.PI-.01f)-.02f)<.001f,"short turn across heading wrap");
+    var baseline=(StretchClip.Transform[])pose.Clone();
+    var turned=(StretchClip.Transform[])pose.Clone();
+    foreach (var time in new[]{0d,.35,.7,1.05,3,8.55,9.24})
+    {
+        // Each render starts with the same freshly evaluated native animation.
+        pose.CopyTo(baseline,0);
+        pose.CopyTo(turned,0);
+        Check(clip.Apply(time,baseline) && clip.Apply(time,turned,MathF.PI),"turn sample");
+        Check(turned[0].Equals(baseline[0]) && Math.Abs(turned[12].Position.Y-baseline[12].Position.Y)<1e-5f,"preserve game root and bow height");
+        for (int j=1;j<30;j++)
+            if (Math.Abs(Vector3.Distance(turned[j].Position,turned[parents[j]].Position)-Vector3.Distance(baseline[j].Position,baseline[parents[j]].Position))>1e-5f)
+                throw new Exception("Turn changed joint spacing");
+        if (time==3) Check(turned[12].Position.Z<0 && baseline[12].Position.Z>0,"face behind");
+        if (time==9.24) Check(turned[12].Equals(baseline[12]),"return to native heading");
+    }
+    for (int frame=0;frame<555;frame++)
+    {
+        double time=frame/60d;
+        if (!clip.Apply(time,baseline) || !clip.Apply(time,turned,MathF.PI) ||
+            Math.Abs(Vector3.Distance(turned[12].Position,turned[24].Position)-Vector3.Distance(baseline[12].Position,baseline[24].Position))>1e-5f)
+            throw new Exception("Continuous half-turn distorted stretch");
+    }
+    Check(turned[12].Equals(baseline[12]),"continuous playback returns to original heading");
     pose[1].Position.X=float.NaN;
     Check(!clip.Apply(1,pose),"reject invalid pose");
 }
