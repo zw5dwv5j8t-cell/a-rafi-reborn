@@ -29,16 +29,14 @@ public sealed partial class Plugin : IDalamudPlugin
     private string penumbra = "Checking...";
     private long nextCheck;
 
-    public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IObjectTable objects, INamePlateGui plates, ITextureProvider textures, IGameGui gui, ICondition conditions, IDataManager data)
+    public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IObjectTable objects, INamePlateGui plates, ICondition conditions, IDataManager data)
     {
         this.pi = pi;
         this.commands = commands;
         this.objects = objects;
         this.plates = plates;
-        this.gui = gui;
         this.conditions = conditions;
         this.data = data;
-        portrait = textures.GetFromManifestResource(typeof(Plugin).Assembly, "ARafiReborn.Assets.Rafi.png");
         config = pi.GetPluginConfig() as Configuration ?? new();
         registered = commands.AddHandler("/rafi", new CommandInfo((_, _) => Open()) { HelpMessage = "Open A Rafi Reborn settings." });
         pi.UiBuilder.OpenConfigUi += Open;
@@ -86,7 +84,7 @@ public sealed partial class Plugin : IDalamudPlugin
     {
         MonitorTrial();
         if (!open) return;
-        ImGui.SetNextWindowSize(new(490, 460), ImGuiCond.FirstUseEver);
+        ImGui.SetNextWindowSize(new(430, 280), ImGuiCond.FirstUseEver);
         var visible = ImGui.Begin("A Rafi Reborn###ARafiReborn", ref open);
         try
         {
@@ -96,32 +94,24 @@ public sealed partial class Plugin : IDalamudPlugin
                 nextCheck = Environment.TickCount64 + 3000;
                 penumbra = CheckPenumbra();
             }
-            ImGui.TextUnformatted("Nameplate preview");
-            ImGui.TextWrapped("Only your own Tiny Rat is renamed. The size guide is a flat local preview and can appear over scenery.");
-            ImGui.Separator();
             var enabled = config.Enabled;
-            var height = config.HeightCm;
             if (ImGui.Checkbox("Enable Rafi and rename Tiny Rat", ref enabled))
             {
-                if (!enabled) StopTrial("Trial removed.");
+                if (!enabled) StopTrial("Rafi removed.");
                 config.Enabled = enabled;
                 Save(true);
             }
-            if (ImGui.SliderInt("Height (cm)", ref height, 29, 116))
-                config.HeightCm = height;
-            if (ImGui.IsItemDeactivatedAfterEdit()) Save(false);
+            ImGui.TextUnformatted("Penumbra: " + penumbra);
+            TrialControls();
+            ImGui.Separator();
             if (ImGui.Button("Reset to defaults"))
             {
-                StopTrial("Trial removed.");
+                StopTrial("Rafi removed.");
                 config.Reset();
-                preview = false;
                 report = "";
                 Save(true);
             }
-            ImGui.Separator();
-            ImGui.TextUnformatted("Penumbra: " + penumbra);
-            TrialControls();
-            PreviewControls();
+            if (ImGui.CollapsingHeader("Diagnostics")) DiagnosticControls();
         }
         finally { ImGui.End(); }
     }
@@ -134,7 +124,7 @@ public sealed partial class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
-        StopTrial("Trial removed.");
+        StopTrial("Rafi removed.");
         plates.OnNamePlateUpdate -= UpdatePlates;
         pi.UiBuilder.Draw -= Draw;
         pi.UiBuilder.OpenMainUi -= Open;

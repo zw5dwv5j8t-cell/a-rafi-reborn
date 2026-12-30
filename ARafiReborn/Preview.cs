@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.Types;
-using Dalamud.Interface.Textures;
 using Dalamud.Plugin.Services;
 using NativeCharacter = FFXIVClientStructs.FFXIV.Client.Game.Character.Character;
 
@@ -15,9 +13,6 @@ public sealed partial class Plugin
 {
     private readonly IDataManager data;
     private readonly ICondition conditions;
-    private readonly IGameGui gui;
-    private readonly ISharedImmediateTexture portrait;
-    private bool preview;
     private string report = "";
 
     private unsafe IGameObject? OwnRat()
@@ -33,24 +28,9 @@ public sealed partial class Plugin
             rat.Address, rat.BaseId, rat.ObjectKind == ObjectKind.Companion) ? rat : null;
     }
 
-    private void PreviewControls()
+    private void DiagnosticControls()
     {
-        ImGui.Checkbox("Show size beside Tiny Rat while open", ref preview);
         var rat = OwnRat();
-        if (preview && rat != null && rat.IsTargetable)
-        {
-            var pos = rat.Position;
-            if (gui.WorldToScreen(pos, out Vector2 feet) &&
-                gui.WorldToScreen(pos + Vector3.UnitY * (config.HeightCm / 100f), out Vector2 shoulder))
-            {
-                var pixels = (feet.Y - shoulder.Y) / 0.58f;
-                if (pixels is > 4 and < 900 && portrait.GetWrapOrDefault() is { } texture)
-                {
-                    var top = feet + new Vector2(.08f, -.92f) * pixels;
-                    ImGui.GetBackgroundDrawList().AddImage(texture.Handle, top, top + new Vector2(1.4f, 1) * pixels);
-                }
-            }
-        }
         if (rat == null) ImGui.TextWrapped("Enable Rafi and summon Tiny Rat on foot outside combat.");
         if (ImGui.Button("Check Tiny Rat"))
             report = rat == null ? "Own Tiny Rat unavailable." : Inspect(rat);
@@ -61,7 +41,7 @@ public sealed partial class Plugin
 
     private string Inspect(IGameObject rat)
     {
-        var result = "Rafi 0.0.10.0 | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
+        var result = $"Rafi {typeof(Plugin).Assembly.GetName().Version} | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
         try
         {
             var lookup = pi.GetIpcSubscriber<int, (bool Valid, bool Individual, (Guid Id, string Name) Collection)>("Penumbra.GetCollectionForObject.V5");

@@ -3,20 +3,20 @@
     "Author": "Hani",
     "Name": "A Rafi Reborn",
     "InternalName": "ARafiReborn",
-    "Description": "Use /rafi for a local nameplate, size overlay and read-only Penumbra checks. Optional temporary 3D trial via Penumbra.",
-    "Punchline": "Preview Rafi's name on your own Tiny Rat.",
+    "Description": "Summon Tiny Rat and open /rafi to show Rafi with Royal Hound motion through Penumbra.",
+    "Punchline": "Turn your own Tiny Rat into Rafi.",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.13.0",
+    "TestingAssemblyVersion": "0.0.14.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798652709",
-    "TestingChangelog": "Restores the spots on Rafi’s front paws in all 3D trials. Summon Tiny Rat and open /rafi > Try Royal Hound motion for a smaller experimental Rafi. Walking may fail and the game may crash. Choose Remove 3D trial to revert.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.13.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.13.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.13.0/ARafiReborn.zip"
+    "LastUpdate": "1798653356",
+    "TestingChangelog": "Tests a fix for distorted minions seen by Lightless pairs. Rafi’s model and textures now go in the Penumbra mod folder. Summon Tiny Rat, open /rafi and choose Show Rafi. Check with a paired friend while standing and walking. Restore Tiny Rat to revert.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.14.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.14.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.14.0/ARafiReborn.zip"
   }
 ]

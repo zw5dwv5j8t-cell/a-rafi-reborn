@@ -1,6 +1,7 @@
 using ARafiReborn;
 using Newtonsoft.Json;
 using System;
+using System.IO;
 
 int count = 0;
 void Check(bool ok, string description)
@@ -180,5 +181,28 @@ Check(!TrialPaths.Isolated(trialId,trialId,ownerId,[trialId]),"reject other mini
 Check(!TrialPaths.Isolated(trialId,trialId,ownerId,[null]),"reject unresolved minion");
 Check(!TrialPaths.Isolated(trialId,ownerId,ownerId,[]),"reject ignored assignment");
 Check(!TrialPaths.Isolated(Guid.Empty,Guid.Empty,ownerId,[]),"reject empty assignment");
+var mods = Directory.CreateTempSubdirectory("Rafi mods ");
+try
+{
+    foreach (var name in new[] { "Hound.mdl", "Coat.tex", "Flat.tex", "Matte.tex" })
+    {
+        var bytes = Asset(name);
+        var path = SyncAssets.Store(mods.FullName, name, bytes);
+        Check(Path.GetDirectoryName(path) == Path.Combine(mods.FullName, "ARafiReborn.Generated")
+            && Path.GetExtension(path) == Path.GetExtension(name), "inside Penumbra with original type");
+        Check(File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes), "exact native bytes");
+        Check(SyncAssets.Store(mods.FullName, name, bytes) == path, "repeated summons reuse file");
+    }
+    var old = SyncAssets.Store(mods.FullName, "Coat.tex", [1]);
+    Check(old != SyncAssets.Store(mods.FullName, "Coat.tex", [2]), "new coat gets new path");
+    File.WriteAllBytes(old, [3]);
+    try { SyncAssets.Store(mods.FullName, "Coat.tex", [1]); Check(false, "conflict"); }
+    catch (InvalidDataException) { Check(File.ReadAllBytes(old)[0] == 3, "preserve conflicting file"); }
+    try { SyncAssets.Store(mods.FullName, "../other.tex", [1]); Check(false, "unknown file"); }
+    catch (InvalidDataException) { Check(true, "reject unexpected asset"); }
+    try { SyncAssets.Store("", "Coat.tex", [1]); Check(false, "missing root"); }
+    catch (DirectoryNotFoundException) { Check(true, "no fallback outside Penumbra"); }
+}
+finally { mods.Delete(true); }
 AnimationChecks.Run(Check,Asset);
 Console.WriteLine($"{count} checks passed");

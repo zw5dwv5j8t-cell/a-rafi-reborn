@@ -1,16 +1,16 @@
-# A Rafi Reborn · Windows trial 0.0.13.0
+# A Rafi Reborn · Windows trial 0.0.14.0
 
-Rafi’s spotted front paws are back in all three trials. The new Royal Hound trial uses a smaller Rafi and keeps Tiny Rat as the summon. **Motion is unverified in-game. Walking may fail, the model may distort or the game may crash.** Start somewhere quiet where a restart is safe.
+This testing build addresses the distorted minion seen by Lightless pairs. Royal Hound walking worked locally in the previous build. Paired visibility still needs in-game confirmation. The settings now use a single model and keep technical checks under **Diagnostics**.
 
 1. In Dalamud Settings → Experimental → Custom Plugin Repositories, add and enable `https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repo.json`. Enable **Get plugin testing builds** and save.
 2. Open `/xlplugins`, find **A Rafi Reborn** and install the testing build. Unload any development copy first.
 3. Enable Penumbra and summon Tiny Rat on foot outside combat. Wait for it to appear.
-4. Open `/rafi`, enable Rafi and select **Try Royal Hound motion**. Watch him idle, walk a few steps and stop. **Try animated Rafi** runs the earlier custom animation trial. **Try 3D Rafi** runs the standing version.
-5. Select **Remove 3D trial** to restore Tiny Rat. If needed, dismiss and resummon. If removal stays pending, enable Penumbra and retry removal or restart the game.
+4. Open `/rafi`, enable Rafi and select **Show Rafi**. Let Lightless finish syncing. Ask a paired friend to check his shape, coat and movement while you stand still and walk a few steps.
+5. Select **Restore Tiny Rat** and confirm the original minion returns for both players. If needed, dismiss and resummon. If removal stays pending, enable Penumbra and retry removal or restart the game.
 
 The trial requests a temporary collection without forcing an existing assignment. It cancels if it cannot verify a separate collection. Dismissing, mounting, entering combat or unloading the plugin ends the trial. Closing the window leaves it running.
 
-The Royal Hound trial references skeleton and animation files in your local game installation through Penumbra. The earlier custom trial builds animation files locally using headers and timing data from your installation. Neither changes game files. Isolation and Lightless visibility remain unverified. The height slider changes only the flat guide.
+Rafi uses the Royal Hound skeleton and animations from the local game installation. The plugin saves its generated model and textures in `ARafiReborn.Generated` inside the configured Penumbra mod folder so Lightless can index them. These files remain available after dismissal for pending transfers. They are reused on subsequent summons. The plugin leaves game files untouched.
 
 ## Local checks
 

@@ -16,16 +16,13 @@ public sealed partial class Plugin
     private bool cleanupPending;
     private string animationDiagnostic = "";
 
-    private string ExtractTrial(string file)
+    private static string ExtractTrial(string root, string file)
     {
-        var folder = Path.Combine(pi.GetPluginConfigDirectory(), "NativeTrial-0013");
-        Directory.CreateDirectory(folder);
-        var path = Path.Combine(folder, file);
         using var source = typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets." + file)
             ?? throw new InvalidDataException();
-        using var output = File.Create(path);
-        source.CopyTo(output);
-        return path;
+        using var buffer = new MemoryStream();
+        source.CopyTo(buffer);
+        return SyncAssets.Store(root, file, buffer.ToArray());
     }
 
     private bool IsIsolated(IGameObject rat)
@@ -62,35 +59,8 @@ public sealed partial class Plugin
         catch (Exception)
         {
             trialStatus = cleanupPending ? "Cleanup pending. Enable Penumbra and retry removal, or restart the game."
-                : "Trial removed. Dismiss and resummon Tiny Rat to refresh.";
+                : "Rafi removed. Dismiss and resummon Tiny Rat to refresh.";
         }
-    }
-
-    private void AddMotion(Dictionary<string,string> files)
-    {
-        static byte[] Embedded(string name)
-        {
-            using var stream = typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets." + name)
-                ?? throw new InvalidDataException("Animation asset missing");
-            using var buffer = new MemoryStream();
-            stream.CopyTo(buffer);
-            return buffer.ToArray();
-        }
-        var sk = data.GetFile(Skeleton.Path)?.Data ?? throw new InvalidDataException("Skeleton unavailable");
-        var version = sk.Length >= 112 ? AnimationFiles.Version(sk.AsSpan(112)) : 0;
-        var result = AnimationFiles.Prepare(sk,
-            data.GetFile(AnimationFiles.Path)?.Data ?? throw new InvalidDataException("Animation package unavailable"),
-            Embedded(version is 10 or 14 ? $"skel-{version}.hkx" : "rafi-skel.hkx"),
-            Embedded(version is 10 or 14 ? $"anim-{version}.hkx" : "rafi-anim.hkx"));
-        var folder = Path.GetDirectoryName(files[Report.ModelPath])!;
-        string Write(string name, byte[] bytes)
-        {
-            var path = Path.Combine(folder, name);
-            File.WriteAllBytes(path, bytes);
-            return path;
-        }
-        files[AnimationFiles.Path] = Write("Rafi.pap", result.Package);
-        files[Skeleton.Path] = Write("Rafi.sklb", result.Skeleton);
     }
 
     private void AddHoundMotion(Dictionary<string,string> files)
@@ -102,7 +72,7 @@ public sealed partial class Plugin
         files[Skeleton.Path] = AnimationFiles.HoundSkeleton;
     }
 
-    private void StartTrial(IGameObject rat, bool animated, bool hound)
+    private void StartTrial(IGameObject rat)
     {
         animationDiagnostic = "";
         string step = "resource lookup";
@@ -114,31 +84,29 @@ public sealed partial class Plugin
             var paths = tree.Keys.Concat(tree.Values.SelectMany(x=>x)).ToHashSet(StringComparer.Ordinal);
             if (!paths.Contains(Report.ModelPath) || !paths.Contains(Skeleton.Path))
             { trialStatus = "Expected Tiny Rat resources unavailable."; return; }
-            step = "asset preparation";
-            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial(hound ? "Hound.mdl" : animated ? "Canine.mdl" : "Rafi.mdl") };
-            if (animated || hound)
+            if (!paths.Any(path => TrialPaths.Asset(path) == "Coat.tex"))
             {
-                step = "animation preparation";
-                try
-                {
-                    if (hound) AddHoundMotion(files);
-                    else AddMotion(files);
-                }
-                catch (InvalidDataException ex)
-                {
-                    animationDiagnostic = hound ? "Royal Hound or Tiny Rat resources missing or incompatible" : ex.Message.StartsWith("Unsupported Havok versions.", StringComparison.Ordinal)
-                        ? ex.Message : "Tiny Rat animation data unavailable or incompatible";
-                    trialStatus = animationDiagnostic + ". Animation cancelled. Standing trial available.";
-                    return;
-                }
+                trialStatus = "Tiny Rat’s coat is unavailable. Wait for it to load and try again.";
+                return;
             }
-            bool coat = false;
+            step = "Penumbra mod directory lookup";
+            var root = pi.GetIpcSubscriber<string>("Penumbra.GetModDirectory").InvokeFunc();
+            step = "Preparing Rafi in the Penumbra mod folder";
+            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial(root, "Hound.mdl") };
+            step = "animation preparation";
+            try { AddHoundMotion(files); }
+            catch (InvalidDataException)
+            {
+                animationDiagnostic = "Royal Hound or Tiny Rat resources missing or incompatible.";
+                trialStatus = animationDiagnostic;
+                return;
+            }
+            step = "Preparing textures in the Penumbra mod folder";
             foreach (var path in paths)
             {
                 var asset = TrialPaths.Asset(path);
                 if (asset.Length == 0) continue;
-                files[path] = ExtractTrial(asset);
-                coat |= asset == "Coat.tex";
+                files[path] = ExtractTrial(root, asset);
             }
             step = "temporary collection";
             var created = pi.GetIpcSubscriber<string,string,(int Code,Guid Id)>("Penumbra.CreateTemporaryCollection.V6")
@@ -151,14 +119,14 @@ public sealed partial class Plugin
                 .InvokeFunc(trial,rat.ObjectIndex,false);
             if (code != 0) { StopTrial($"Assignment refused ({code}). Existing assignments kept."); return; }
             step = "collection isolation";
-            if (OwnRat()?.Address != trialRat || !IsIsolated(rat)) { StopTrial("Could not isolate Tiny Rat. Trial cancelled."); return; }
+            if (OwnRat()?.Address != trialRat || !IsIsolated(rat)) { StopTrial("Could not isolate Tiny Rat. Rafi was not applied."); return; }
             step = "temporary model";
             code = pi.GetIpcSubscriber<string,Guid,Dictionary<string,string>,string,int,int>("Penumbra.AddTemporaryMod.V5")
                 .InvokeFunc("ARafiReborn",trial,files,"",10000);
             if (code != 0) { StopTrial($"Model registration failed ({code})."); return; }
             step = "redraw";
             RedrawTrial(rat);
-            trialStatus = hound ? "Royal Hound motion requested. Check idle, then move and check all four paws." : animated ? "Animation requested. Check movement, paw height and idle." : coat ? "Model and coat requested. Check coat and highlights." : "Model requested with original texture. Coat path unknown.";
+            trialStatus = "";
         }
         catch (Exception ex) { StopTrial($"{step} failed ({ex.GetType().Name})."); }
     }
@@ -171,31 +139,24 @@ public sealed partial class Plugin
         {
             var rat = OwnRat();
             if (cleanupPending || rat == null || rat.Address != trialRat || CheckPenumbra() != "Enabled" || !IsIsolated(rat))
-                StopTrial("Trial ended.");
+                StopTrial("Rafi is no longer active.");
         }
-        catch (Exception) { StopTrial("Trial interrupted."); }
+        catch (Exception) { StopTrial("Rafi was interrupted."); }
     }
 
     private void TrialControls()
     {
-        ImGui.TextWrapped("Temporary until dismissal, mounting, combat or plugin unload. Standing Rafi glides. Experimental animation may distort or crash the game.");
         if (trial != Guid.Empty)
         {
-            if (ImGui.Button("Remove 3D trial")) StopTrial("Trial removed.");
+            ImGui.TextWrapped("Rafi is active until dismissal, mounting, combat or plugin unload.");
+            if (ImGui.Button("Restore Tiny Rat")) StopTrial("Rafi removed.");
         }
-        else
+        else if (config.Enabled)
         {
-            var standing = ImGui.Button("Try 3D Rafi");
-            var animated = ImGui.Button("Try animated Rafi");
-            ImGui.TextWrapped("Royal Hound trial uses a smaller Rafi. Walking may not trigger.");
-            var hound = ImGui.Button("Try Royal Hound motion");
-            if (standing || animated || hound)
-            {
-                var rat = OwnRat();
-                if (rat == null || !rat.IsTargetable || CheckPenumbra() != "Enabled")
-                    trialStatus = "Enable Penumbra and Rafi, then summon Tiny Rat on foot outside combat.";
-                else { preview = false; StartTrial(rat, animated, hound); }
-            }
+            var rat = OwnRat();
+            if (rat == null || !rat.IsTargetable || penumbra != "Enabled")
+                ImGui.TextWrapped("Enable Penumbra and summon Tiny Rat on foot outside combat.");
+            else if (ImGui.Button("Show Rafi")) StartTrial(rat);
         }
         if (trialStatus.Length > 0) ImGui.TextWrapped(trialStatus);
         if (animationDiagnostic.Length > 0 && ImGui.Button("Copy animation check"))
