@@ -46,6 +46,7 @@ public sealed partial class Plugin
         stretch = null; stretchStatus = "";
         trialStatus = message;
         if (trial == Guid.Empty) return;
+        if (!cleanupPending) plates.RequestRedraw();
         cleanupPending = true;
         try
         {
@@ -121,6 +122,7 @@ public sealed partial class Plugin
             if (code != 0) { StopTrial($"Model registration failed ({code})."); return; }
             step = "redraw";
             RedrawTrial(rat);
+            plates.RequestRedraw();
             trialStatus = "";
         }
         catch (Exception ex) { StopTrial($"{step} failed ({ex.GetType().Name})."); }

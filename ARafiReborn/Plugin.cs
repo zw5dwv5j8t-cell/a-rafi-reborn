@@ -1,3 +1,5 @@
+using Dalamud.Game.Gui.NamePlate;
+using System.Collections.Generic;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Configuration;
 using Dalamud.Game.Command;
@@ -18,17 +20,21 @@ public sealed partial class Plugin : IDalamudPlugin
     private readonly IDalamudPluginInterface pi;
     private readonly ICommandManager commands;
     private readonly IObjectTable objects;
+    private readonly INamePlateGui plates;
+    private readonly IFramework framework;
     private readonly Configuration config;
     private readonly bool registered;
     private bool open;
     private string penumbra = "Checking...";
     private long nextCheck;
 
-    public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IObjectTable objects, ICondition conditions, IDataManager data)
+    public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IObjectTable objects, ICondition conditions, IDataManager data, INamePlateGui plates, IFramework framework)
     {
         this.pi = pi;
         this.commands = commands;
         this.objects = objects;
+        this.plates = plates;
+        this.framework = framework;
         this.conditions = conditions;
         this.data = data;
         config = pi.GetPluginConfig() as Configuration ?? new();
@@ -36,6 +42,28 @@ public sealed partial class Plugin : IDalamudPlugin
         pi.UiBuilder.OpenConfigUi += Open;
         pi.UiBuilder.OpenMainUi += Open;
         pi.UiBuilder.Draw += Draw;
+        plates.OnNamePlateUpdate += UpdatePlates;
+        framework.Update += OnFrame;
+    }
+
+    private void OnFrame(IFramework _)
+    {
+        if (stretch != null) UpdateStretch();
+    }
+
+    private void UpdatePlates(INamePlateUpdateContext context, IReadOnlyList<INamePlateUpdateHandler> handlers)
+    {
+        if (trial == Guid.Empty || cleanupPending) return;
+        var dog = OwnShepherd();
+        if (dog == null) return;
+        foreach (var handler in handlers)
+        {
+            var obj = handler.GameObject;
+            if (obj != null && Preferences.ShowName(trial != Guid.Empty, cleanupPending, trialCompanion, dog.Address, obj.Address) &&
+                obj.IsValid() &&
+                obj.ObjectIndex == dog.ObjectIndex && obj.BaseId == Preferences.GallantShepherd)
+                handler.Name = "Rafi";
+        }
     }
 
     private void Open()
@@ -56,7 +84,6 @@ public sealed partial class Plugin : IDalamudPlugin
     private void Draw()
     {
         MonitorTrial();
-        if (stretch != null) UpdateStretch();
         if (!open) return;
         ImGui.SetNextWindowSize(new(430, 280), ImGuiCond.FirstUseEver);
         var visible = ImGui.Begin("A Rafi Reborn###ARafiReborn", ref open);
@@ -92,6 +119,8 @@ public sealed partial class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
+        framework.Update -= OnFrame;
+        plates.OnNamePlateUpdate -= UpdatePlates;
         StopTrial("Rafi removed.");
         pi.UiBuilder.Draw -= Draw;
         pi.UiBuilder.OpenMainUi -= Open;

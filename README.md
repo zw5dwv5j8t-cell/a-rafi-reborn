@@ -1,6 +1,6 @@
-# A Rafi Reborn · Windows trial 0.0.19.0
+# A Rafi Reborn · Windows trial 0.0.20.0
 
-This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton, animations and nameplate. Local appearance, walking and running worked in 0.0.18.0. Lightless visibility still needs confirmation.
+This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. Lightless visibility still needs confirmation.
 
 1. In Dalamud Settings → Experimental → Custom Plugin Repositories, add and enable `https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repo.json`. Enable **Get plugin testing builds** and save.
 2. Open `/xlplugins`, find **A Rafi Reborn** and install the testing build. Unload any development copy first.
@@ -14,7 +14,7 @@ The plugin saves its generated model and textures in `ARafiReborn.Generated` ins
 
 ## Manual stretch
 
-Optional local stretch test. Open /rafi, choose Show Rafi, wait until he stands still, then select Test stretch. This experimental pose change may flicker or crash the game. Use Stop stretch to interrupt. If stuck, restore Gallant Shepherd and resummon. The button plays once for about nine seconds by writing to the minion’s live pose buffer. It adds no automatic triggers or animation files to Lightless.
+Optional local stretch test. Open /rafi, choose Show Rafi, wait until he stands still, then select Test stretch. This experimental pose change may flicker or crash the game. Playback now runs on framework updates. Use Stop stretch to interrupt. After the test, select Copy stretch result to share the outcome. If stuck, restore Gallant Shepherd and resummon. The button plays once for about nine seconds by writing to the minion’s live pose buffer. It adds no automatic triggers or animation files to Lightless.
 
 ## Local checks
 

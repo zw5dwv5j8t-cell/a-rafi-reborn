@@ -18,31 +18,57 @@ internal static unsafe partial class LoadedSkeleton
     internal record struct Target(nint Draw, nint Rig, nint Pose, nint Buffer);
 
     // Re-resolve on every frame. Never write via a pointer retained from the last frame.
-    internal static bool Resolve(nint actor, out Target target)
+    internal static bool Resolve(nint actor, out Target target, out string reason)
     {
         target=default;
+        reason="Cannot read the minion skeleton.";
         if (!Copy(actor,out GameObject obj) || !Copy((nint)obj.DrawObject,out CharacterBase draw) ||
-            !Copy((nint)draw.Skeleton,out RenderSkeleton skeleton) || skeleton.PartialSkeletonCount!=1 ||
+            !Copy((nint)draw.Skeleton,out RenderSkeleton skeleton)) return false;
+        if (skeleton.PartialSkeletonCount!=1)
+        {
+            reason=$"Expected one skeleton part, found {skeleton.PartialSkeletonCount}.";
+            return false;
+        }
+        reason="Skeleton part or resource mismatch.";
+        if (
             !Copy((nint)skeleton.PartialSkeletons,out PartialSkeleton part) ||
             part.Skeleton!=draw.Skeleton || !Copy((nint)skeleton.SkeletonResourceHandles,out nint handle) ||
-            !Copy(handle,out SkeletonResourceHandle resource) || resource.HavokSkeleton==null ||
-            !Copy((nint)part.HavokPoses[0],out hkaPose pose) || pose.Skeleton!=resource.HavokSkeleton ||
-            pose.ModelInSync!=1 || pose.ModelPose.Length!=StretchClip.Bones || pose.ModelPose.Data==null ||
+            !Copy(handle,out SkeletonResourceHandle resource) || resource.HavokSkeleton==null) return false;
+        reason="Primary pose missing or linked to another skeleton.";
+        if (
+            !Copy((nint)part.HavokPoses[0],out hkaPose pose) || pose.Skeleton!=resource.HavokSkeleton) return false;
+        if (pose.ModelInSync!=1 || pose.ModelPose.Length!=StretchClip.Bones)
+        {
+            reason=$"Pose sync {pose.ModelInSync}, model joints {pose.ModelPose.Length}, local joints {pose.LocalPose.Length}.";
+            return false;
+        }
+        reason="Pose storage failed safety checks.";
+        if (
+            pose.ModelPose.Data==null ||
             sizeof(StretchClip.Transform)!=48 || sizeof(FFXIVClientStructs.Havok.Common.Base.Math.QsTransform.hkQsTransformf)!=48 ||
             pose.ModelPose.Data==pose.LocalPose.Data || !Copy((nint)resource.HavokSkeleton,out hkaSkeleton rig) || rig.Bones.Length!=StretchClip.Bones || rig.ReferencePose.Length!=StretchClip.Bones ||
             pose.ModelPose.Data==rig.ReferencePose.Data || (nint)pose.ModelPose.Data<65536 || ((nint)pose.ModelPose.Data&15)!=0)
             return false;
+        reason="";
         target=new((nint)obj.DrawObject,(nint)pose.Skeleton,(nint)part.HavokPoses[0],(nint)pose.ModelPose.Data);
         return true;
     }
 
-    internal static bool Play(nint actor, Target expected, StretchClip clip, double seconds)
+    internal static string Play(nint actor, Target expected, StretchClip clip, double seconds,
+        ref byte[]? lastHead, ref int changes)
     {
-        if (!Resolve(actor,out var now) || now!=expected ||
-            !SafeMemory.ReadBytes(now.Buffer,48*StretchClip.Bones,out var bytes) ||
-            !clip.Apply(seconds,MemoryMarshal.Cast<byte,StretchClip.Transform>(bytes.AsSpan())) ||
-            !Resolve(actor,out var current) || current!=now) return false;
-        return SafeMemory.WriteBytes(current.Buffer+48,bytes[48..]);
+        if (!Resolve(actor,out var now,out var reason)) return reason;
+        if (now!=expected) return "The minion pose buffer changed.";
+        if (!SafeMemory.ReadBytes(now.Buffer,48*StretchClip.Bones,out var bytes)) return "Pose read failed.";
+        var head=bytes.AsSpan(12*48,12);
+        if (lastHead!=null && !head.SequenceEqual(lastHead)) changes++;
+        if (!clip.Apply(seconds,MemoryMarshal.Cast<byte,StretchClip.Transform>(bytes.AsSpan())))
+            return "Unexpected pose transform.";
+        if (!Resolve(actor,out var current,out reason)) return reason;
+        if (current!=now) return "Pose buffer changed during sampling.";
+        if (!SafeMemory.WriteBytes(current.Buffer+48,bytes[48..])) return "Pose update failed.";
+        lastHead=head.ToArray();
+        return "";
     }
 }
 
@@ -53,36 +79,54 @@ public sealed partial class Plugin
     private long stretchStart;
     private Vector3 stretchOrigin;
     private string stretchStatus="";
+    private byte[]? lastHead;
+    private int stretchFrames, headChanges;
+
+    private string BeginStretch()
+    {
+        var dog=OwnShepherd();
+        if (dog==null || dog.Address!=trialCompanion || !dog.IsTargetable) return "Rafi is not ready.";
+        if (!IsIsolated(dog)) return "Rafi's collection is no longer isolated.";
+        if (!LoadedSkeleton.Resolve(dog.Address,out stretchTarget,out var reason)) return reason;
+        var description=LoadedSkeleton.Describe(dog.Address,out var compatible);
+        if (!compatible) return "Cannot verify the active skeleton.";
+        if (!StretchClip.MatchesRig(description)) return "Joint order or parents differ from the stretch.";
+        using var stream=typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets.ShepherdStretch.bin")
+            ?? throw new InvalidDataException();
+        using var buffer=new MemoryStream();
+        stream.CopyTo(buffer);
+        stretchOrigin=dog.Position;
+        lastHead=null;
+        stretchFrames=headChanges=0;
+        stretch=new StretchClip(buffer.ToArray());
+        stretchStart=Environment.TickCount64;
+        return "Starting local stretch.";
+    }
 
     private void StretchControls()
     {
-        ImGui.TextWrapped("Experimental local pose test. Keep Rafi still. If he gets stuck, restore the Shepherd and resummon.");
         if (stretch!=null)
         {
-            if (ImGui.Button("Stop stretch")) { stretch=null; stretchStatus=""; }
+            if (ImGui.Button("Stop stretch")) EndStretch("Stopped manually.");
         }
         else if (ImGui.Button("Test stretch"))
         {
-            stretchStatus="Stretch unavailable. Wait for Rafi to stand still and try again.";
-            try
-            {
-                var dog=OwnShepherd();
-                if (dog==null || dog.Address!=trialCompanion || !dog.IsTargetable || !IsIsolated(dog) ||
-                    !LoadedSkeleton.Resolve(dog.Address,out stretchTarget)) return;
-                var description=LoadedSkeleton.Describe(dog.Address,out var compatible);
-                if (!compatible || !StretchClip.MatchesRig(description)) return;
-                using var stream=typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets.ShepherdStretch.bin")
-                    ?? throw new InvalidDataException();
-                using var buffer=new MemoryStream();
-                stream.CopyTo(buffer);
-                stretchOrigin=dog.Position;
-                stretchStart=Environment.TickCount64;
-                stretch=new StretchClip(buffer.ToArray());
-                stretchStatus="Local stretch test only. Movement stops playback.";
-            }
-            catch (Exception) { stretch=null; stretchStatus="Unable to prepare the stretch."; }
+            try { stretchStatus=BeginStretch(); }
+            catch (Exception ex) { stretch=null; stretchStatus=$"Preparation failed ({ex.GetType().Name})."; }
         }
-        if (stretchStatus.Length>0) ImGui.TextWrapped(stretchStatus);
+        if (stretchStatus.Length>0)
+        {
+            ImGui.SameLine();
+            if (ImGui.Button("Copy stretch result")) ImGui.SetClipboardText(stretchStatus);
+            ImGui.TextWrapped(stretchStatus);
+        }
+        ImGui.TextWrapped("Experimental local pose test. Keep Rafi still. If he gets stuck, restore the Shepherd and resummon.");
+    }
+
+    private void EndStretch(string reason)
+    {
+        stretch=null;
+        stretchStatus=$"{reason} Pose updates: {stretchFrames}. Head position changed between updates: {headChanges}.";
     }
 
     private void UpdateStretch()
@@ -90,14 +134,17 @@ public sealed partial class Plugin
         try
         {
             double elapsed=(Environment.TickCount64-stretchStart)/1000d;
-            if (elapsed>=StretchClip.Duration) { stretch=null; stretchStatus=""; return; }
+            if (elapsed>=StretchClip.Duration) { EndStretch("Test ended."); return; }
             var dog=OwnShepherd();
-            if (trial!=Guid.Empty && !cleanupPending && dog!=null && dog.IsTargetable &&
-                dog.Address==trialCompanion && Vector3.DistanceSquared(stretchOrigin,dog.Position)<0.0025f &&
-                LoadedSkeleton.Play(dog.Address,stretchTarget,stretch!,elapsed)) return;
+            if (trial==Guid.Empty || cleanupPending || dog==null || !dog.IsTargetable || dog.Address!=trialCompanion)
+            { EndStretch("Rafi is no longer available."); return; }
+            if (!(Vector3.DistanceSquared(stretchOrigin,dog.Position)<0.0025f))
+            { EndStretch("Rafi moved."); return; }
+            var error=LoadedSkeleton.Play(dog.Address,stretchTarget,stretch!,elapsed,ref lastHead,ref headChanges);
+            if (error.Length!=0) { EndStretch(error); return; }
+            stretchFrames++;
+            stretchStatus=$"Local stretch {elapsed:F1} / {StretchClip.Duration:F2} s";
         }
-        catch (Exception) { }
-        stretch=null;
-        stretchStatus="Stretch stopped. Rafi moved or his pose became unavailable.";
+        catch (Exception ex) { EndStretch($"Playback failed ({ex.GetType().Name})."); }
     }
 }

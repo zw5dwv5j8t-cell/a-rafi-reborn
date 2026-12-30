@@ -10,6 +10,9 @@ void Check(bool ok, string description)
     count++;
 }
 
+Check(Preferences.ShowName(true,false,7,7,7), "active Rafi name");
+Check(!Preferences.ShowName(true,false,7,7,8) && !Preferences.ShowName(true,false,7,8,7), "other or replaced minion retains name");
+Check(!Preferences.ShowName(false,false,7,7,7) && !Preferences.ShowName(true,true,7,7,7), "restore native name on removal");
 var p = new Preferences();
 Check(p.Enabled && p.HeightCm == 58, "defaults");
 Check(!p.Matches(13,1,1,13,true) && !p.Matches(549,1,1,549,true),"previous hosts unchanged");

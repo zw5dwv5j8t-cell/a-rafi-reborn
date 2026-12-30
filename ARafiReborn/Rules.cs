@@ -19,6 +19,9 @@ public class Preferences
     }
 
     public const uint GallantShepherd = 572;
+    public static bool ShowName(bool active, bool removing, nint applied, nint own, nint candidate)
+        => active && !removing && applied != 0 && applied == own && candidate == own;
+
     public bool Matches(uint? summoned, nint companion, nint candidate, uint baseId, bool isCompanion)
         => Enabled && summoned == GallantShepherd && companion != 0 && candidate == companion
             && isCompanion && baseId == summoned;
