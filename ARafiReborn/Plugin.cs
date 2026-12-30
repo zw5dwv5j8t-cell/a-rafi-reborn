@@ -28,13 +28,15 @@ public sealed partial class Plugin : IDalamudPlugin
     private string penumbra = "Checking...";
     private long nextCheck;
 
-    public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IObjectTable objects, ICondition conditions, IDataManager data, INamePlateGui plates, IFramework framework)
+    public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IObjectTable objects, ICondition conditions, IDataManager data, INamePlateGui plates, IFramework framework, ISigScanner scanner, IGameInteropProvider interop)
     {
         this.pi = pi;
         this.commands = commands;
         this.objects = objects;
         this.plates = plates;
         this.framework = framework;
+        this.scanner = scanner;
+        this.interop = interop;
         this.conditions = conditions;
         this.data = data;
         config = pi.GetPluginConfig() as Configuration ?? new();
@@ -48,7 +50,7 @@ public sealed partial class Plugin : IDalamudPlugin
 
     private void OnFrame(IFramework _)
     {
-        if (stretch != null) UpdateStretch();
+        PrepareRenderFrame();
     }
 
     private void UpdatePlates(INamePlateUpdateContext context, IReadOnlyList<INamePlateUpdateHandler> handlers)
@@ -104,6 +106,7 @@ public sealed partial class Plugin : IDalamudPlugin
             }
             ImGui.TextUnformatted("Penumbra: " + penumbra);
             TrialControls();
+            StretchReportControls();
             ImGui.Separator();
             if (ImGui.Button("Reset to defaults"))
             {
@@ -120,6 +123,8 @@ public sealed partial class Plugin : IDalamudPlugin
     public void Dispose()
     {
         framework.Update -= OnFrame;
+        renderGate.Cancel();
+        renderHook?.Dispose();
         plates.OnNamePlateUpdate -= UpdatePlates;
         StopTrial("Rafi removed.");
         pi.UiBuilder.Draw -= Draw;

@@ -43,7 +43,8 @@ public sealed partial class Plugin
 
     private void StopTrial(string message)
     {
-        stretch = null; stretchStatus = "";
+        renderGate.Cancel();
+        if (stretch!=null) EndStretch("Trial stopped.");
         trialStatus = message;
         if (trial == Guid.Empty) return;
         if (!cleanupPending) plates.RequestRedraw();

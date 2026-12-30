@@ -10,6 +10,16 @@ void Check(bool ok, string description)
     count++;
 }
 
+var gate=new StretchRenderGate();
+Check(!gate.Take(1,1),"no render before activation");
+gate.Arm(1,10);
+Check(!gate.Take(2,11) && gate.Take(1,12),"only framework thread consumes frame");
+Check(!gate.Take(1,13),"no repeat render");
+gate.Arm(1,20);
+Check(!gate.Take(1,270),"stale frame rejected");
+gate.Arm(1,300);
+gate.Cancel();
+Check(!gate.Take(1,301),"cancelled render");
 Check(Preferences.ShowName(true,false,7,7,7), "active Rafi name");
 Check(!Preferences.ShowName(true,false,7,7,8) && !Preferences.ShowName(true,false,7,8,7), "other or replaced minion retains name");
 Check(!Preferences.ShowName(false,false,7,7,7) && !Preferences.ShowName(true,true,7,7,7), "restore native name on removal");

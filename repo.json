@@ -8,15 +8,15 @@
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.20.0",
+    "TestingAssemblyVersion": "0.0.21.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798669289",
-    "TestingChangelog": "Show Rafi now renames your own Gallant Shepherd locally. Test stretch uses new playback timing. Wait for Rafi to stand still, then try it once and use Copy stretch result when it ends. This experimental test can cause flicker or a game crash. If stuck, restore Gallant Shepherd and resummon.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.20.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.20.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.20.0/ARafiReborn.zip"
+    "LastUpdate": "1798669883",
+    "TestingChangelog": "Local pre-render stretch test. Show Rafi, select Check stretch, then Test stretch while stationary. Use Copy stretch result after the timer ends or if an error appears. Experimental, may crash the game. Restore Gallant Shepherd and resummon if stuck.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.21.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.21.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.21.0/ARafiReborn.zip"
   }
 ]

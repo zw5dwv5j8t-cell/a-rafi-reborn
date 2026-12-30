@@ -82,6 +82,38 @@ public sealed partial class Plugin
     private byte[]? lastHead;
     private int stretchFrames, headChanges;
 
+    private string stretchCheck="";
+
+    private string CheckStretch()
+    {
+        var dog=OwnShepherd();
+        if (trial==Guid.Empty || cleanupPending || dog==null || dog.Address!=trialCompanion || !dog.IsTargetable)
+            return "Show Rafi and wait for him to appear.";
+        if (!IsIsolated(dog)) return "Collection isolation failed.";
+        if (!LoadedSkeleton.Resolve(dog.Address,out _,out var reason)) return reason;
+        var description=LoadedSkeleton.Describe(dog.Address,out var compatible);
+        if (!compatible || !StretchClip.MatchesRig(description)) return "Skeleton mismatch.";
+        return renderHook!=null || FindRenderTarget()!=0
+            ? "Pose, skeleton and render target found." : "Render target unavailable.";
+    }
+
+    private void StretchReportControls()
+    {
+        if (stretch==null && ImGui.Button("Check stretch"))
+        {
+            try { stretchCheck=CheckStretch(); }
+            catch (Exception ex) { stretchCheck=$"Check failed ({ex.GetType().Name})."; }
+        }
+        if (stretch==null) ImGui.SameLine();
+        if (ImGui.Button("Copy stretch result"))
+            ImGui.SetClipboardText($"Rafi stretch {typeof(Plugin).Assembly.GetName().Version} | Penumbra {penumbra}\n"+
+                $"Check: {(stretchCheck.Length==0 ? "Not run" : stretchCheck)}\n"+
+                $"Last test: {(stretchStatus.Length==0 ? "Not run" : stretchStatus)}\n"+
+                $"Render calls: {renderCalls}, off framework thread: {otherThreads}");
+        if (stretchCheck.Length>0) ImGui.TextWrapped(stretchCheck);
+        if (stretchStatus.Length>0) ImGui.TextWrapped(stretchStatus);
+    }
+
     private string BeginStretch()
     {
         var dog=OwnShepherd();
@@ -98,9 +130,11 @@ public sealed partial class Plugin
         stretchOrigin=dog.Position;
         lastHead=null;
         stretchFrames=headChanges=0;
-        stretch=new StretchClip(buffer.ToArray());
+        var clip=new StretchClip(buffer.ToArray());
+        if (!EnableStretchRender()) return "Cannot identify a unique render function. Stretch unavailable.";
+        stretch=clip;
         stretchStart=Environment.TickCount64;
-        return "Starting local stretch.";
+        return "Waiting for local pre-render callback.";
     }
 
     private void StretchControls()
@@ -111,22 +145,18 @@ public sealed partial class Plugin
         }
         else if (ImGui.Button("Test stretch"))
         {
+            renderCalls=otherThreads=0;
             try { stretchStatus=BeginStretch(); }
             catch (Exception ex) { stretch=null; stretchStatus=$"Preparation failed ({ex.GetType().Name})."; }
         }
-        if (stretchStatus.Length>0)
-        {
-            ImGui.SameLine();
-            if (ImGui.Button("Copy stretch result")) ImGui.SetClipboardText(stretchStatus);
-            ImGui.TextWrapped(stretchStatus);
-        }
-        ImGui.TextWrapped("Experimental local pose test. Keep Rafi still. If he gets stuck, restore the Shepherd and resummon.");
+        ImGui.TextWrapped("Local only. Experimental render hook may crash the game. Keep Rafi still. If he gets stuck, restore the Shepherd and resummon.");
     }
 
     private void EndStretch(string reason)
     {
+        renderGate.Cancel();
         stretch=null;
-        stretchStatus=$"{reason} Pose updates: {stretchFrames}. Head position changed between updates: {headChanges}.";
+        stretchStatus=$"{reason} Pre-render updates: {stretchFrames}. Head position changed between updates: {headChanges}.";
     }
 
     private void UpdateStretch()
