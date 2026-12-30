@@ -190,7 +190,15 @@ Check(TrialPaths.Asset(prefix+"m8522b0001_n.tex")=="Flat.tex","normal path");
 Check(TrialPaths.Asset(prefix+"v01_m8522b0001_s.tex")=="Matte.tex","specular path");
 Check(TrialPaths.Asset(prefix+"m8522b0001_spec.tex")=="Matte.tex","specular alias");
 Check(TrialPaths.Asset("chara/common/m8522b0001_s.tex")=="","leave shared specular alone");
-foreach (var bad in new[]{"C:/private/m8522b0001_d.tex","chara/common/m8522b0001_d.tex",prefix+"../m8522b0001_d.tex",prefix+"m8522b0001_mask.tex",prefix+"m8008b0001_d.tex"})
+Check(TrialPaths.Asset(prefix+"m8522b0001_mask.tex")=="FurMask.tex","Shepherd mask");
+Check(TrialPaths.Asset(prefix+"v01_m8522b0001_m.tex")=="FurMask.tex","short mask suffix");
+Check(TrialPaths.Asset(prefix+"m8522b0001_normal.tex")=="Flat.tex","long normal suffix");
+Check(TrialPaths.Asset(prefix+"m8522b0001_specular.tex")=="Matte.tex","long specular suffix");
+Check(TrialPaths.Asset("chara/common/m8522b0001_mask.tex")=="" && TrialPaths.Asset(prefix+"m8007b0001_mask.tex")=="","mask isolation");
+var fur=Asset("FurMask.tex");
+for (int i=80;i<fur.Length;i+=4)
+    if (BitConverter.ToUInt32(fur,i)!=0xff0cb0ff) throw new Exception("inconsistent mask mip");
+foreach (var bad in new[]{"C:/private/m8522b0001_d.tex","chara/common/m8522b0001_d.tex",prefix+"../m8522b0001_d.tex",prefix+"m8522b0001_index.tex",prefix+"m8008b0001_d.tex"})
     Check(TrialPaths.Asset(bad)=="","reject unrelated texture");
 byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(AppContext.BaseDirectory,"Assets",file));
 {
@@ -231,7 +239,7 @@ for(int k=0;k<9431;k++)
 }
 for(int k=0;k<45900;k++)
     if(BitConverter.ToUInt16(mdl,startI+2*k)>=9431) throw new Exception("Vertex index");
-foreach(var file in new[]{"Coat.tex","Flat.tex","Matte.tex"})
+foreach(var file in new[]{"Coat.tex","Flat.tex","Matte.tex","FurMask.tex"})
 {
     var tex=Asset(file);
     int size=BitConverter.ToUInt16(tex,8),offset=80;
@@ -255,7 +263,7 @@ Check(!TrialPaths.Isolated(Guid.Empty,Guid.Empty,ownerId,[]),"reject empty assig
 var mods = Directory.CreateTempSubdirectory("Rafi mods ");
 try
 {
-    foreach (var name in new[] { "Rafi.mdl", "Shepherd.mdl", "Coat.tex", "Flat.tex", "Matte.tex" })
+    foreach (var name in new[] { "Rafi.mdl", "Shepherd.mdl", "Coat.tex", "Flat.tex", "Matte.tex", "FurMask.tex" })
     {
         var bytes = Asset(name);
         var path = SyncAssets.Store(mods.FullName, name, bytes);

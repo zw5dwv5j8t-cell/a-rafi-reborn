@@ -66,12 +66,22 @@ public sealed partial class Plugin
             var resources = pi.GetIpcSubscriber<ushort[], Dictionary<string, HashSet<string>>?[]>(
                 "Penumbra.GetGameObjectResourcePaths.V5").InvokeFunc(new ushort[] { rat.ObjectIndex });
             var paths = new SortedSet<string>(StringComparer.Ordinal);
+            void AddResource(string path)
+            {
+                if (Report.SafePath(path)) paths.Add(path);
+                const string prefix="chara/monster/m8522/obj/body/b0001/texture/";
+                if (!path.StartsWith(prefix,StringComparison.Ordinal)) return;
+                var file=path[prefix.Length..];
+                if (file.Length>96 || !file.Contains("m8522b0001") || !file.EndsWith(".tex",StringComparison.Ordinal)
+                    || file.Contains("..") || !System.Linq.Enumerable.All(file,c=>char.IsAsciiLetterOrDigit(c) || c is '_' or '.')) return;
+                var asset=TrialPaths.Asset(path);
+                paths.Add($"Texture {file} -> {(asset.Length==0 ? "native" : asset)}");
+            }
             if (resources.Length == 1 && resources[0] is { } tree)
                 foreach (var pair in tree)
                 {
-                    if (Report.SafePath(pair.Key)) paths.Add(pair.Key);
-                    foreach (var path in pair.Value)
-                        if (Report.SafePath(path)) paths.Add(path);
+                    AddResource(pair.Key);
+                    foreach (var path in pair.Value) AddResource(path);
                 }
             result += paths.Count == 0 ? "\nNo monster model or skeleton paths found." : "\n" + string.Join("\n", paths);
         }

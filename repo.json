@@ -8,15 +8,15 @@
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.23.0",
+    "TestingAssemblyVersion": "0.0.24.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798670983",
-    "TestingChangelog": "Rafi can now join your /stretch emote. Select Show Rafi, wait until he stands still and use /stretch without targeting him. Join /stretch defaults to on. Local only. If he does not respond, use Copy stretch result before testing manually. Experimental playback may crash the game.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.23.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.23.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.23.0/ARafiReborn.zip"
+    "LastUpdate": "1798671615",
+    "TestingChangelog": "Tests a new fur mask and additional texture names to reduce shiny or dark patches. Select Show Rafi and check his head, hip and rear leg. If patches remain, open Diagnostics, select Check Gallant Shepherd, then Copy last check. Walking and /stretch are unchanged.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.24.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.24.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.24.0/ARafiReborn.zip"
   }
 ]

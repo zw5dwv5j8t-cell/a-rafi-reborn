@@ -32,8 +32,10 @@ public static class TrialPaths
         if (!file.Contains("m8522b0001") || file.Length > 96 ||
             !file.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.' or '-') || file.Contains("..")) return "";
         if (file.EndsWith("_d.tex") || file.EndsWith("_base.tex") || file.EndsWith("_dif.tex")) return "Coat.tex";
-        if (file.EndsWith("_n.tex") || file.EndsWith("_norm.tex")) return "Flat.tex";
-        if (file.EndsWith("_s.tex") || file.EndsWith("_spec.tex")) return "Matte.tex";
+        if (file.EndsWith("_n.tex") || file.EndsWith("_norm.tex") || file.EndsWith("_normal.tex")) return "Flat.tex";
+        if (file.EndsWith("_s.tex") || file.EndsWith("_spec.tex") || file.EndsWith("_specular.tex")) return "Matte.tex";
+        // Preserve occlusion brightness and limit specular response across UV islands.
+        if (file.EndsWith("_m.tex") || file.EndsWith("_mask.tex")) return "FurMask.tex";
         return "";
     }
 }

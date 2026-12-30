@@ -1,10 +1,10 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.0.23.0</Version>
+    <Version>0.0.24.0</Version>
     <Author>Hani</Author>
     <Name>A Rafi Reborn</Name>
     <Punchline>Turn your own Gallant Shepherd into Rafi.</Punchline>
     <Description>Summon Gallant Shepherd and open /rafi to show Rafi with its native motion through Penumbra.</Description>
   </PropertyGroup>
-  <ItemGroup><EmbeddedResource Include="Assets/Shepherd.mdl;Assets/ShepherdStretch.bin;Assets/Coat.tex;Assets/Flat.tex;Assets/Matte.tex" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Assets/Shepherd.mdl;Assets/ShepherdStretch.bin;Assets/Coat.tex;Assets/Flat.tex;Assets/Matte.tex;Assets/FurMask.tex" /></ItemGroup>
 </Project>
