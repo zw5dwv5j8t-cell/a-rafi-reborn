@@ -74,4 +74,55 @@ Check(ModelV6.Describe(fixture).Contains("Incomplete at bone tables"), "invalid 
 U32(names + 4, 9);
 Check(ModelV6.Describe(fixture).Contains("Incomplete at name offsets"), "reject interior string offset");
 Check(ModelV6.Describe(null) == "Unsupported header", "missing model");
+
+foreach (int width in new[]{4,8})
+{
+    const int pack=32, section=pack+128, start=pack+256, size=2048;
+    var file=new byte[start+size+18*8];
+    void Put(int pos,int value)=>BitConverter.GetBytes(value).CopyTo(file,pos);
+    new byte[]{0x57,0xe0,0xe0,0x57,0x10,0xc0,0xc0,0x10}.CopyTo(file,pack);
+    file[pack+16]=(byte)width;
+    file[pack+17]=1;
+    "__data__"u8.CopyTo(file.AsSpan(section));
+    Put(section+20,256);
+    Put(section+24,size);
+    Put(section+28,size+18*8);
+    int cursor=start+size;
+    void Link(int from,int to)
+    {
+        Put(cursor,from);
+        Put(cursor+4,to);
+        cursor+=8;
+    }
+    string[] labels=("n_root "+Skeleton.ModelBones).Split(' ');
+    for(int k=0;k<3;k++)
+    {
+        int field=3*width+k*(width+8);
+        Link(field,new[]{128,192,512}[k]);
+        Put(start+field+width,labels.Length);
+    }
+    for(int j=0;j<labels.Length;j++)
+    {
+        Link(192+2*width*j,1280+32*j);
+        System.Text.Encoding.ASCII.GetBytes(labels[j]).CopyTo(file,start+1280+32*j);
+        BitConverter.GetBytes((short)(j==0 ? -1 : (j-1)/2)).CopyTo(file,start+128+2*j);
+        int at=start+512+48*j;
+        foreach(int k in new[]{7,8,9,10}) Put(at+4*k,BitConverter.SingleToInt32Bits(1));
+        Put(at,BitConverter.SingleToInt32Bits(j*0.25f));
+    }
+    var rest=Skeleton.Describe(file);
+    Check(rest.Contains("15 joints") && rest.Contains("\n3 1 j_tail_c 0.75 0 0 0 0 0 1 1 1 1"),"rest and parent");
+    Check(Skeleton.Describe(file[..^1]).Contains("invalid section"),"short fixup table");
+    file[start+130]=1;
+    Check(!Skeleton.Describe(file).Contains("local rest"),"self parent");
+    file[start+130]=0;
+    Put(start+512+28,0);
+    Check(Skeleton.Describe(file).Contains("invalid reference"),"zero quaternion");
+    Put(start+512+28,BitConverter.SingleToInt32Bits(1));
+    file[start+1280+32]=(byte)'x';
+    Check(!Skeleton.Describe(file).Contains("local rest"),"missing required joint");
+    Put(start+size+4,int.MaxValue);
+    Check(Skeleton.Describe(file).Contains("invalid fixups"),"unsafe offset");
+}
+Check(Skeleton.Describe(null).Contains("missing"),"missing skeleton");
 Console.WriteLine($"{count} checks passed");

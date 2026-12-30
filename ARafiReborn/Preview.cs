@@ -61,7 +61,7 @@ public sealed partial class Plugin
 
     private string Inspect(IGameObject rat)
     {
-        var result = "Rafi 0.0.5.0 | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
+        var result = "Rafi 0.0.6.0 | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
         try
         {
             var lookup = pi.GetIpcSubscriber<int, (bool Valid, bool Individual, (Guid Id, string Name) Collection)>("Penumbra.GetCollectionForObject.V5");
@@ -97,6 +97,7 @@ public sealed partial class Plugin
             result += paths.Count == 0 ? "\nNo monster model or skeleton paths found." : "\n" + string.Join("\n", paths);
         }
         catch (Exception) { result += "\nResource check unavailable."; }
+        result += Report.Field("Base skeleton", () => Skeleton.Describe(data.GetFile(Skeleton.Path)?.Data));
         return result + Report.Field("Base model", () =>
         {
             var bytes = data.GetFile(Report.ModelPath)?.Data;
