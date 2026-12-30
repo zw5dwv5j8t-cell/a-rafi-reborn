@@ -131,3 +131,10 @@ internal sealed class SummonGate
 
     internal void Pause() => attempts = 5;
 }
+
+internal enum Reaction { Stretch, Pet, Belly }
+internal static class PetRules
+{
+    internal static Reaction Pick(int draw) => draw == 0 ? Reaction.Belly : Reaction.Pet;
+    internal static bool Targeted(nint active, nint target) => active != 0 && active == target;
+}

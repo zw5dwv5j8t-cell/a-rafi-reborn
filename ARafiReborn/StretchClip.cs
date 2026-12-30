@@ -32,8 +32,10 @@ internal sealed class StretchClip
     }
     private readonly Transform[] samples = new Transform[Bones*Frames];
 
-    internal StretchClip(byte[] data)
+    internal readonly double Length;
+    internal StretchClip(byte[] data, Reaction reaction=Reaction.Stretch)
     {
+        Length=reaction switch { Reaction.Pet=>4.5, Reaction.Belly=>8, _=>Duration };
         if (data.Length != samples.Length*28) throw new InvalidDataException();
         for (int i=0;i<samples.Length;i++)
         {
@@ -54,20 +56,20 @@ internal sealed class StretchClip
     // Retain the game's root placement, scale and unused vector components.
     internal bool Apply(double seconds, Span<Transform> pose, float turn=0)
     {
-        if (!float.IsFinite(turn) || !(seconds>=0 && seconds<Duration) || pose.Length!=Bones) return false;
+        if (!float.IsFinite(turn) || !(seconds>=0 && seconds<Length) || pose.Length!=Bones) return false;
         foreach (var t in pose) if (!t.Valid) return false;
         var root=pose[0];
         // Rotate the complete sampled pose as one unit, never lerp across a half turn.
         // Leave the native blend windows unrotated to keep the feet and spine intact.
         if (turn!=0)
         {
-            float t=(float)Math.Clamp((Math.Min(seconds,Duration-seconds)-0.35)/0.70,0,1);
+            float t=(float)Math.Clamp((Math.Min(seconds,Length-seconds)-0.35)/0.70,0,1);
             root.Rotation=Quaternion.CreateFromAxisAngle(Vector3.UnitY,turn*t*t*(3-2*t))*root.Rotation;
         }
-        var frame=seconds*Fps;
+        var frame=seconds*(Frames-1)/Length;
         int first=Math.Min((int)frame,Frames-2);
         float fraction=(float)(frame-first);
-        float blend=(float)Math.Min(1,Math.Min(seconds,Duration-seconds)/0.35);
+        float blend=(float)Math.Min(1,Math.Min(seconds,Length-seconds)/0.35);
         blend=blend*blend*(3-2*blend);
         for(int i=1;i<Bones;i++)
         {

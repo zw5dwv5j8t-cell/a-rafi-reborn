@@ -109,7 +109,7 @@ public sealed partial class Plugin
         if (ImGui.Button("Copy stretch result"))
             ImGui.SetClipboardText($"Rafi stretch {typeof(Plugin).Assembly.GetName().Version} | Penumbra {penumbra} | Scanner copy {scanner.IsCopy}\n"+
                 $"Check: {(stretchCheck.Length==0 ? "Not run" : stretchCheck)}\n"+
-                $"Join: {config.JoinStretch}, emote ID: {stretchEmote?.ToString() ?? "unchecked"}, source: {stretchSource}\n"+
+                $"Join: {config.JoinStretch}, emote ID: {stretchEmote?.ToString() ?? "unchecked"}, source: {stretchSource}, reaction: {reaction}, pet ID: {petEmote}\n"+
                 $"Last test: {(stretchStatus.Length==0 ? "Not run" : stretchStatus)}\n"+
                 $"Render calls: {renderCalls}, off framework thread: {otherThreads}");
         if (stretchCheck.Length>0) ImGui.TextWrapped(stretchCheck);
@@ -125,16 +125,16 @@ public sealed partial class Plugin
         var description=LoadedSkeleton.Describe(dog.Address,out var compatible);
         if (!compatible) return "Cannot verify the active skeleton.";
         if (!StretchClip.MatchesRig(description)) return "Joint order or parents differ from the stretch.";
-        using var stream=typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets.ShepherdStretch.bin")
+        using var stream=typeof(Plugin).Assembly.GetManifestResourceStream($"ARafiReborn.Assets.Shepherd{reaction}.bin")
             ?? throw new InvalidDataException();
         using var buffer=new MemoryStream();
         stream.CopyTo(buffer);
         stretchOrigin=dog.Position;
-        stretchTurn=stretchSource=="/stretch" && objects.LocalPlayer is { } owner && owner.IsValid()
+        stretchTurn=stretchSource!="Manual" && objects.LocalPlayer is { } owner && owner.IsValid()
             ? StretchClip.FacingDelta(owner.Position-stretchOrigin,dog.Rotation) : 0;
         lastHead=null;
         stretchFrames=headChanges=0;
-        var clip=new StretchClip(buffer.ToArray());
+        var clip=new StretchClip(buffer.ToArray(),reaction);
         var renderError=EnableStretchRender();
         if (renderError.Length!=0) return renderError;
         stretch=clip;
@@ -146,10 +146,17 @@ public sealed partial class Plugin
     {
         if (stretch!=null)
         {
-            if (ImGui.Button("Stop stretch")) EndStretch("Stopped manually.");
+            if (ImGui.Button("Stop animation")) EndStretch("Stopped manually.");
         }
-        else if (ImGui.Button("Test stretch"))
-            StartStretch("Manual");
+        else
+        {
+            if (ImGui.Button("Test stretch")) StartStretch("Manual");
+            ImGui.SameLine();
+            if (ImGui.Button("Test normal pet")) StartStretch("Manual",Reaction.Pet);
+            ImGui.SameLine();
+            if (ImGui.Button("Test belly rubs")) StartStretch("Manual",Reaction.Belly);
+        }
+        ImGui.TextWrapped("Target Rafi and use /pet to interact.");
         ImGui.TextWrapped("Local only. Experimental render hook may crash the game. Keep Rafi still. If he gets stuck, restore the Shepherd and resummon.");
     }
 
@@ -165,7 +172,7 @@ public sealed partial class Plugin
         try
         {
             double elapsed=(Environment.TickCount64-stretchStart)/1000d;
-            if (elapsed>=StretchClip.Duration) { EndStretch("Test ended."); return; }
+            if (elapsed>=stretch!.Length) { EndStretch("Test ended."); return; }
             var dog=OwnShepherd();
             if (trial==Guid.Empty || cleanupPending || dog==null || !dog.IsTargetable || dog.Address!=trialCompanion)
             { EndStretch("Rafi is no longer available."); return; }
@@ -174,7 +181,7 @@ public sealed partial class Plugin
             var error=LoadedSkeleton.Play(dog.Address,stretchTarget,stretch!,elapsed,stretchTurn,ref lastHead,ref headChanges);
             if (error.Length!=0) { EndStretch(error); return; }
             stretchFrames++;
-            stretchStatus=$"Local stretch {elapsed:F1} / {StretchClip.Duration:F2} s";
+            stretchStatus=$"Local {reaction} {elapsed:F1} / {stretch!.Length:F2} s";
         }
         catch (Exception ex) { EndStretch($"Playback failed ({ex.GetType().Name})."); }
     }

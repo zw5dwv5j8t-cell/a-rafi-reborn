@@ -1,4 +1,4 @@
-# A Rafi Reborn · Windows trial 0.0.26.0
+# A Rafi Reborn · Windows trial 0.0.27.0
 
 This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. A paired Lightless player confirmed the appearance in an earlier build.
 
@@ -12,6 +12,10 @@ The trial requests a temporary collection without forcing an existing assignment
 
 The plugin saves its generated model and textures in `ARafiReborn.Generated` inside the configured Penumbra mod folder so Lightless can index them. These files remain available after dismissal for pending transfers. They are reused on subsequent summons. The plugin leaves game files untouched.
 
+## Pet Rafi
+
+Target your own Rafi while he is standing still and use `/pet`. He turns toward you for a normal pet (75%) or belly rubs (25%). These reactions only appear on your screen. In `/rafi`, use **Test normal pet** or **Test belly rubs** to preview either animation in his current direction. Movement interrupts playback. Use **Stop animation** to end it early.
+
 ## Optional reaction check
 
 In `/rafi` open **Diagnostics** and start the reaction check. Target Rafi and try `/handover`, `/pet`, `/poke` and `/beckon` about ten seconds apart. Ask a paired friend which reactions they see. Stop the check or wait 90 seconds, then copy the report. It records local emote and timeline IDs and animation metadata in memory.
@@ -24,7 +28,7 @@ The plugin uses a fur mask intended to reduce shiny patches. Compare Rafi’s he
 
 Open `/rafi`, leave **Join /stretch** enabled (the default). Wait for Rafi to stand still, then use `/stretch`. You can close the window and leave Rafi untargeted. Rafi turns in place toward where you stood when the emote began, then turns back as he finishes. The manual test keeps his original direction. The animation lasts about nine seconds and is local only. Disable **Join /stretch** to keep playback manual.
 
-**Check stretch** checks readiness. **Test stretch** plays the animation manually. If the emote fails, select **Copy stretch result** before trying the manual button so the report keeps the emote result. This experimental render hook may cause flicker or a crash. Use **Stop stretch** to interrupt playback. If Rafi gets stuck, restore Gallant Shepherd and resummon.
+**Check stretch** checks readiness. **Test stretch** plays the animation manually. If the emote fails, select **Copy stretch result** before trying the manual button so the report keeps the emote result. This experimental render hook may cause flicker or a crash. Use **Stop animation** to interrupt playback. If Rafi gets stuck, restore Gallant Shepherd and resummon.
 
 ## Local checks
 

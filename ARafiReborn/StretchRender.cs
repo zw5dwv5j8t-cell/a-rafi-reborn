@@ -42,7 +42,7 @@ public sealed partial class Plugin
     {
         renderGate.Cancel();
         var now=Environment.TickCount64;
-        if (stretch!=null && now-stretchStart>=StretchClip.Duration*1000)
+        if (stretch!=null && now-stretchStart>=stretch.Length*1000)
             EndStretch(stretchFrames==0 ? "No eligible render callbacks on the framework thread." : "Test ended.");
         if (stretch!=null)
             renderGate.Arm(Environment.CurrentManagedThreadId,now);

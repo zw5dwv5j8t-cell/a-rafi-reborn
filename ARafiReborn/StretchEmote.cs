@@ -8,39 +8,46 @@ namespace ARafiReborn;
 public sealed partial class Plugin
 {
     private readonly StretchTrigger trigger=new();
-    private ushort? stretchEmote;
+    private ushort? stretchEmote, petEmote;
+    private readonly StretchTrigger petTrigger=new();
+    private Reaction reaction;
     private string stretchSource="None";
 
-    private ushort FindStretchEmote()
+    private ushort FindEmote(string command)
     {
         foreach (var row in data.GetExcelSheet<Emote>(ClientLanguage.English))
-            if (row.TextCommand.RowId!=0 && row.TextCommand.Value.Command.ToString()=="/stretch")
+            if (row.TextCommand.RowId!=0 && row.TextCommand.Value.Command.ToString()==command)
                 return checked((ushort)row.RowId);
         return 0;
     }
 
     private unsafe void ObserveStretch()
     {
-        if (trial==Guid.Empty || cleanupPending || !config.Enabled || !config.JoinStretch) return;
+        if (trial==Guid.Empty || cleanupPending || !config.Enabled) return;
         try
         {
-            stretchEmote ??= FindStretchEmote();
-            if (stretchEmote==0) return;
+            stretchEmote ??= FindEmote("/stretch");
+            petEmote ??= FindEmote("/pet");
             var player=objects.LocalPlayer;
             if (player==null || !player.IsValid() || player.Address==0)
             {
                 trigger.Observe(0,0,0,false);
+                petTrigger.Observe(0,0,0,false);
                 return;
             }
             var current=((NativeCharacter*)player.Address)->EmoteController.EmoteId;
-            if (trigger.Observe(player.Address,current,stretchEmote.Value,stretch==null))
+            if (trigger.Observe(player.Address,current,stretchEmote.Value,config.JoinStretch && stretch==null))
                 StartStretch("/stretch");
+            if (petTrigger.Observe(player.Address,current,petEmote.Value,stretch==null) &&
+                PetRules.Targeted(trialCompanion,player.TargetObject?.Address ?? 0))
+                StartStretch("/pet",PetRules.Pick(Random.Shared.Next(4)));
         }
-        catch (Exception) { stretchEmote=0; }
+        catch (Exception) { stretchStatus="Emote detection unavailable."; }
     }
 
-    private void StartStretch(string source)
+    private void StartStretch(string source, Reaction selected=Reaction.Stretch)
     {
+        reaction=selected;
         stretchSource=source;
         renderCalls=otherThreads=0;
         try { stretchStatus=BeginStretch(); }
