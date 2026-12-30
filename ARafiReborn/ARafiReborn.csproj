@@ -1,10 +1,10 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.0.9.0</Version>
+    <Version>0.0.10.0</Version>
     <Author>Hani</Author>
     <Name>A Rafi Reborn</Name>
     <Punchline>Preview Rafi's name on your own Tiny Rat.</Punchline>
     <Description>Use /rafi for a local nameplate, size overlay and read-only Penumbra checks. Optional temporary 3D trial via Penumbra.</Description>
   </PropertyGroup>
-  <ItemGroup><EmbeddedResource Include="Assets/Rafi.png;Assets/Rafi.mdl;Assets/Coat.tex;Assets/Flat.tex" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Assets/Rafi.png;Assets/Rafi.mdl;Assets/Coat.tex;Assets/Flat.tex;Assets/Matte.tex" /></ItemGroup>
 </Project>

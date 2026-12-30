@@ -19,6 +19,7 @@ public static class TrialPaths
             !file.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.' or '-') || file.Contains("..")) return "";
         if (file.EndsWith("_d.tex") || file.EndsWith("_base.tex") || file.EndsWith("_dif.tex")) return "Coat.tex";
         if (file.EndsWith("_n.tex") || file.EndsWith("_norm.tex")) return "Flat.tex";
+        if (file.EndsWith("_s.tex") || file.EndsWith("_spec.tex")) return "Matte.tex";
         return "";
     }
 }

@@ -134,7 +134,10 @@ Check(Skeleton.Describe(null).Contains("missing"),"missing skeleton");
 const string prefix = "chara/monster/m8007/obj/body/b0001/texture/";
 Check(TrialPaths.Asset(prefix+"v01_m8007b0001_d.tex")=="Coat.tex","coat path");
 Check(TrialPaths.Asset(prefix+"m8007b0001_n.tex")=="Flat.tex","normal path");
-foreach (var bad in new[]{"C:/private/m8007b0001_d.tex","chara/common/m8007b0001_d.tex",prefix+"../m8007b0001_d.tex",prefix+"m8007b0001_s.tex",prefix+"m8008b0001_d.tex"})
+Check(TrialPaths.Asset(prefix+"v01_m8007b0001_s.tex")=="Matte.tex","specular path");
+Check(TrialPaths.Asset(prefix+"m8007b0001_spec.tex")=="Matte.tex","specular alias");
+Check(TrialPaths.Asset("chara/common/m8007b0001_s.tex")=="","leave shared specular alone");
+foreach (var bad in new[]{"C:/private/m8007b0001_d.tex","chara/common/m8007b0001_d.tex",prefix+"../m8007b0001_d.tex",prefix+"m8007b0001_mask.tex",prefix+"m8008b0001_d.tex"})
     Check(TrialPaths.Asset(bad)=="","reject unrelated texture");
 byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(AppContext.BaseDirectory,"Assets",file));
 var mdl=Asset("Rafi.mdl");
@@ -156,7 +159,7 @@ for(int k=0;k<9431;k++)
 }
 for(int k=0;k<45900;k++)
     if(BitConverter.ToUInt16(mdl,startI+2*k)>=9431) throw new Exception("Vertex index");
-foreach(var file in new[]{"Coat.tex","Flat.tex"})
+foreach(var file in new[]{"Coat.tex","Flat.tex","Matte.tex"})
 {
     var tex=Asset(file);
     int size=BitConverter.ToUInt16(tex,8),offset=80;

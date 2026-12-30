@@ -17,7 +17,7 @@ public sealed partial class Plugin
 
     private string ExtractTrial(string file)
     {
-        var folder = Path.Combine(pi.GetPluginConfigDirectory(), "NativeTrial-0009");
+        var folder = Path.Combine(pi.GetPluginConfigDirectory(), "NativeTrial-0010");
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, file);
         using var source = typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets." + file)
@@ -103,7 +103,7 @@ public sealed partial class Plugin
             if (code != 0) { StopTrial($"Model registration failed ({code})."); return; }
             step = "redraw";
             RedrawTrial(rat);
-            trialStatus = coat ? "Model and coat requested. Check paw height and posture." : "Model requested with original texture. Coat path unknown.";
+            trialStatus = coat ? "Model and coat requested. Check coat and highlights." : "Model requested with original texture. Coat path unknown.";
         }
         catch (Exception ex) { StopTrial($"{step} failed ({ex.GetType().Name})."); }
     }
