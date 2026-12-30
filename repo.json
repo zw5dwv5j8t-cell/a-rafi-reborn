@@ -3,20 +3,20 @@
     "Author": "Hani",
     "Name": "A Rafi Reborn",
     "InternalName": "ARafiReborn",
-    "Description": "Summon Gallant Shepherd and open /rafi to show Rafi with its native motion through Penumbra.",
+    "Description": "Rafi appears automatically when you summon Gallant Shepherd with Penumbra enabled. Use /rafi for settings.",
     "Punchline": "Turn your own Gallant Shepherd into Rafi.",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.25.0",
+    "TestingAssemblyVersion": "0.0.26.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798671926",
-    "TestingChangelog": "Rafi now turns in place toward you during /stretch and eases back afterward. Select Show Rafi, leave Join /stretch enabled and use /stretch while he is standing still. Local only. Test stretch keeps his original direction.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.25.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.25.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.25.0/ARafiReborn.zip"
+    "LastUpdate": "1798672758",
+    "TestingChangelog": "Rafi now appears automatically on startup and resummon, including after mounting or combat. Use /rafi to turn this off. Optional reaction check under Diagnostics. Custom stretch remains local.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.26.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.26.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.26.0/ARafiReborn.zip"
   }
 ]

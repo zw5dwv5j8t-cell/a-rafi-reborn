@@ -1,16 +1,20 @@
-# A Rafi Reborn · Windows trial 0.0.25.0
+# A Rafi Reborn · Windows trial 0.0.26.0
 
-This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. Lightless visibility still needs confirmation.
+This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. A paired Lightless player confirmed the appearance in an earlier build.
 
 1. In Dalamud Settings → Experimental → Custom Plugin Repositories, add and enable `https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repo.json`. Enable **Get plugin testing builds** and save.
 2. Open `/xlplugins`, find **A Rafi Reborn** and install the testing build. Unload any development copy first.
 3. Enable Penumbra and summon Gallant Shepherd on foot outside combat. Wait for it to appear.
-4. Open `/rafi`, enable Rafi and select **Show Rafi**. Let Lightless finish syncing. Ask a paired friend to check his coat and posture while standing, walking and stopping. If the model does not apply, open **Diagnostics** and select **Check Gallant Shepherd**, then **Copy last check**.
-5. Select **Restore Gallant Shepherd** and confirm the original minion returns for both players. If needed, dismiss and resummon. If removal stays pending, enable Penumbra and retry removal or restart the game.
+4. Rafi appears automatically by default. If previously disabled, enable **Automatically show Rafi for Gallant Shepherd** in `/rafi`. Let Lightless finish syncing. Ask a paired friend to check his coat and posture while standing, walking and stopping. If the model does not apply, open **Diagnostics** and select **Check Gallant Shepherd**, then **Copy last check**.
+5. To disable Rafi, clear that checkbox and confirm the original minion returns for both players. If needed, dismiss and resummon. If removal stays pending, enable Penumbra and retry removal or restart the game.
 
-The trial requests a temporary collection without forcing an existing assignment. It cancels if it cannot verify a separate collection. Dismissing, mounting, entering combat or unloading the plugin ends the trial. Closing the window leaves it running.
+The trial requests a temporary collection without forcing an existing assignment. It cancels if it cannot verify a separate collection. Dismissing, mounting, entering combat or unloading removes the temporary collection. With automatic display enabled, the plugin reapplies Rafi when the Shepherd is available again. Closing the window leaves it running.
 
 The plugin saves its generated model and textures in `ARafiReborn.Generated` inside the configured Penumbra mod folder so Lightless can index them. These files remain available after dismissal for pending transfers. They are reused on subsequent summons. The plugin leaves game files untouched.
+
+## Optional reaction check
+
+In `/rafi` open **Diagnostics** and start the reaction check. Target Rafi and try `/handover`, `/pet`, `/poke` and `/beckon` about ten seconds apart. Ask a paired friend which reactions they see. Stop the check or wait 90 seconds, then copy the report. It records local emote and timeline IDs and animation metadata in memory.
 
 ## Coat check
 
@@ -18,7 +22,7 @@ The plugin uses a fur mask intended to reduce shiny patches. Compare Rafi’s he
 
 ## Stretch together
 
-Open `/rafi`, select **Show Rafi**, and leave **Join /stretch** enabled (the default). Wait for Rafi to stand still, then use `/stretch`. You can close the window and leave Rafi untargeted. Rafi turns in place toward where you stood when the emote began, then turns back as he finishes. The manual test keeps his original direction. The animation lasts about nine seconds and is local only. Disable **Join /stretch** to keep playback manual.
+Open `/rafi`, leave **Join /stretch** enabled (the default). Wait for Rafi to stand still, then use `/stretch`. You can close the window and leave Rafi untargeted. Rafi turns in place toward where you stood when the emote began, then turns back as he finishes. The manual test keeps his original direction. The animation lasts about nine seconds and is local only. Disable **Join /stretch** to keep playback manual.
 
 **Check stretch** checks readiness. **Test stretch** plays the animation manually. If the emote fails, select **Copy stretch result** before trying the manual button so the report keeps the emote result. This experimental render hook may cause flicker or a crash. Use **Stop stretch** to interrupt playback. If Rafi gets stuck, restore Gallant Shepherd and resummon.
 

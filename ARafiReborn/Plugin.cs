@@ -50,6 +50,7 @@ public sealed partial class Plugin : IDalamudPlugin
 
     private void OnFrame(IFramework _)
     {
+        if (watchDog != 0) ObserveReaction();
         ObserveStretch();
         PrepareRenderFrame();
     }
@@ -87,6 +88,7 @@ public sealed partial class Plugin : IDalamudPlugin
     private void Draw()
     {
         MonitorTrial();
+        AutoShow();
         if (!open) return;
         ImGui.SetNextWindowSize(new(430, 280), ImGuiCond.FirstUseEver);
         var visible = ImGui.Begin("A Rafi Reborn###ARafiReborn", ref open);
@@ -99,9 +101,10 @@ public sealed partial class Plugin : IDalamudPlugin
                 penumbra = CheckPenumbra();
             }
             var enabled = config.Enabled;
-            if (ImGui.Checkbox("Enable Rafi for Gallant Shepherd", ref enabled))
+            if (ImGui.Checkbox("Automatically show Rafi for Gallant Shepherd", ref enabled))
             {
                 if (!enabled) StopTrial("Rafi removed.");
+                summonGate.Reset();
                 config.Enabled = enabled;
                 pi.SavePluginConfig(config);
             }
@@ -120,7 +123,7 @@ public sealed partial class Plugin : IDalamudPlugin
             ImGui.Separator();
             if (ImGui.Button("Reset to defaults"))
             {
-                StopTrial("Rafi removed.");
+                summonGate.Reset();
                 config.Reset();
                 report = "";
                 pi.SavePluginConfig(config);

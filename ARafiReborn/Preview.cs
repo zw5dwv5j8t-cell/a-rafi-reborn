@@ -31,6 +31,7 @@ public sealed partial class Plugin
     private void DiagnosticControls()
     {
         var rat = OwnShepherd();
+        ReactionControls(rat);
         if (rat == null) ImGui.TextWrapped("Summon Gallant Shepherd on foot outside combat.");
         else if (ImGui.Button("Check Gallant Shepherd")) report = (stretchStatus.Length == 0 ? "" : $"Stretch: {stretchStatus}\n") + (trialStatus.Length == 0 ? "" : $"Last trial: {trialStatus}\n") + Inspect(rat);
         if (report.Length == 0) return;

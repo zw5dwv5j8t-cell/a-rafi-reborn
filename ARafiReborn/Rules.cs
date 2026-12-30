@@ -104,3 +104,30 @@ internal sealed class StretchTrigger
         return start && available;
     }
 }
+
+// Wait for a stable summon. Only incomplete resource loads get automatic retries.
+internal sealed class SummonGate
+{
+    private nint candidate;
+    private long due;
+    private int attempts;
+
+    internal void Reset() => candidate = 0;
+
+    internal bool Ready(nint address, long now)
+    {
+        if (address == 0) { Reset(); return false; }
+        if (candidate != address)
+        {
+            candidate = address;
+            due = now + 1000;
+            attempts = 0;
+        }
+        if (now < due || attempts >= 5) return false;
+        due = now + 3000;
+        attempts++;
+        return true;
+    }
+
+    internal void Pause() => attempts = 5;
+}

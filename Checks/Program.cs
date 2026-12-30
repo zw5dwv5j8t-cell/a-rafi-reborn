@@ -5,6 +5,36 @@ using System;
 using System.IO;
 
 int count = 0;
+var summon = new SummonGate();
+Check(!summon.Ready(0,0) && !summon.Ready(10,500) && !summon.Ready(10,1499),"wait for stable summon");
+Check(summon.Ready(10,1500) && !summon.Ready(10,4499),"throttle load retries");
+for (int i=1;i<5;i++) Check(summon.Ready(10,1500+3000*i),"retry incomplete resources");
+Check(!summon.Ready(10,20000),"bound retries");
+Check(!summon.Ready(11,21000) && summon.Ready(11,22000),"new Shepherd");
+summon.Pause();
+Check(!summon.Ready(11,30000),"avoid repeated assignment");
+summon.Reset();
+Check(!summon.Ready(11,31000) && summon.Ready(11,32000),"resume at reused address");
+Check(JsonConvert.DeserializeObject<Preferences>("{}")!.Enabled,"automatic by default");
+{
+    byte[] sample = new byte[120];
+    "pap "u8.CopyTo(sample);
+    void Put(int at, int value) => BitConverter.GetBytes(value).CopyTo(sample,at);
+    Put(4,0x20001); Put(8,2 | (8522 << 16)); sample[12]=1;
+    Put(14,26); Put(18,106); Put(22,119);
+    "walk"u8.CopyTo(sample.AsSpan(26)); "idle"u8.CopyTo(sample.AsSpan(66)); sample[100]=1;
+    Check(ShepherdClips.Describe(sample)=="Resident tracks: 0 walk, 1 idle","Shepherd track order");
+    Check(ShepherdClips.Describe(null).Contains("unavailable"),"missing resident file");
+    for (int length=0; length<119; length++)
+        Check(ShepherdClips.Describe(sample[..length]).StartsWith("Unrecognized"),"truncated PAP");
+    foreach (var (offset,value) in new[]{(14,int.MaxValue),(18,int.MinValue),(22,121),(18,105),(8,1 | (8007<<16)),(26,47)})
+    {
+        int original=BitConverter.ToInt32(sample,offset);
+        Put(offset,value);
+        Check(ShepherdClips.Describe(sample).StartsWith("Unrecognized"),"invalid clip metadata");
+        Put(offset,original);
+    }
+}
 void Check(bool ok, string description)
 {
     if (!ok) throw new Exception(description);

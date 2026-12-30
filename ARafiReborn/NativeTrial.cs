@@ -83,6 +83,7 @@ public sealed partial class Plugin
                 trialStatus = "The minion’s coat is unavailable. Wait for it to load and try again.";
                 return;
             }
+            summonGate.Pause();
             step = "Shepherd compatibility check";
             var rig = LoadedSkeleton.Describe(rat.Address, out var compatible);
             var material = paths.Any(p => p.StartsWith("chara/monster/m8522/obj/body/b0001/material/", StringComparison.Ordinal)
@@ -130,6 +131,27 @@ public sealed partial class Plugin
         catch (Exception ex) { StopTrial($"{step} failed ({ex.GetType().Name})."); }
     }
 
+    private readonly SummonGate summonGate = new();
+    private long nextSummonCheck;
+
+    private void AutoShow()
+    {
+        long now = Environment.TickCount64;
+        if (!config.Enabled || trial != Guid.Empty || cleanupPending || now < nextSummonCheck) return;
+        nextSummonCheck = now + 500;
+        try
+        {
+            var dog = OwnShepherd();
+            if (dog == null || !dog.IsTargetable || CheckPenumbra() != "Enabled")
+            {
+                summonGate.Reset();
+                return;
+            }
+            if (summonGate.Ready(dog.Address, now)) StartTrial(dog);
+        }
+        catch (Exception) { trialStatus = "Waiting for Gallant Shepherd."; }
+    }
+
     private void MonitorTrial()
     {
         if (trial == Guid.Empty || Environment.TickCount64 < nextTrialCheck) return;
@@ -138,17 +160,22 @@ public sealed partial class Plugin
         {
             var rat = OwnShepherd();
             if (cleanupPending || rat == null || rat.Address != trialCompanion || rat.BaseId != Preferences.GallantShepherd || CheckPenumbra() != "Enabled" || !IsIsolated(rat))
+            {
+                if (rat == null || rat.Address != trialCompanion || CheckPenumbra() != "Enabled")
+                    summonGate.Reset();
                 StopTrial("Rafi is no longer active.");
+            }
         }
         catch (Exception) { StopTrial("Rafi was interrupted."); }
     }
 
     private void TrialControls()
     {
+        if (cleanupPending) { ImGui.TextWrapped(trialStatus); return; }
         if (trial != Guid.Empty)
         {
             ImGui.TextWrapped("Rafi is active. Gallant Shepherd keeps its normal movements.");
-            if (ImGui.Button("Restore Gallant Shepherd")) StopTrial("Rafi removed.");
+
             if (trial != Guid.Empty && !cleanupPending) StretchControls();
         }
         else if (config.Enabled)
@@ -156,7 +183,7 @@ public sealed partial class Plugin
             var rat = OwnShepherd();
             if (rat == null || !rat.IsTargetable || penumbra != "Enabled")
                 ImGui.TextWrapped("Enable Penumbra and summon Gallant Shepherd on foot outside combat.");
-            else if (ImGui.Button("Show Rafi")) StartTrial(rat);
+            else if (ImGui.Button("Retry now")) StartTrial(rat);
         }
         if (trialStatus.Length > 0) ImGui.TextWrapped(trialStatus);
     }
