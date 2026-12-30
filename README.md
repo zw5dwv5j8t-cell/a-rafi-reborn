@@ -1,4 +1,4 @@
-# A Rafi Reborn · Windows trial 0.0.21.0
+# A Rafi Reborn · Windows trial 0.0.22.0
 
 This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. Lightless visibility still needs confirmation.
 

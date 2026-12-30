@@ -22,3 +22,18 @@ internal sealed class StretchRenderGate
         return now-opened is >=0 and <250;
     }
 }
+
+internal static class RenderLookup
+{
+    // ScanText returns live addresses even when the scanner searches a copy.
+    internal static string Validate(int matches, nint target, nint moduleBase, long textOffset, int size)
+    {
+        if (matches==0) return "Render signature not found.";
+        if (matches!=1) return $"Render signature ambiguous ({matches} matches).";
+        if (target==0) return "Render call could not be resolved.";
+        var start=moduleBase+textOffset;
+        if (moduleBase<=0 || textOffset<0 || start<moduleBase || size<=0 || target<start || target-start>=size)
+            return "Render target outside live game code.";
+        return "";
+    }
+}

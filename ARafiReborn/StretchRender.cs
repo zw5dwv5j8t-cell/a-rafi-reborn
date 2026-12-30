@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
 
@@ -17,25 +16,26 @@ public sealed partial class Plugin
 
     private int renderCalls, otherThreads;
 
-    private nint FindRenderTarget()
+    private string FindRenderTarget(out nint target)
     {
-        if (scanner.ScanAllText(RenderCall).Count()!=1) return 0;
-        var target=scanner.ScanText(RenderCall);
-        var offset=target-scanner.TextSectionBase;
-        return offset>=0 && offset<scanner.TextSectionSize ? target : 0;
+        target=0;
+        var matches=scanner.ScanAllText(RenderCall).Length;
+        if (matches==1) scanner.TryScanText(RenderCall,out target);
+        return RenderLookup.Validate(matches,target,scanner.Module.BaseAddress,
+            scanner.TextSectionOffset,scanner.TextSectionSize);
     }
 
-    private bool EnableStretchRender()
+    private string EnableStretchRender()
     {
         renderGate.Cancel();
         if (renderHook==null)
         {
-            var target=FindRenderTarget();
-            if (target==0) return false;
+            var error=FindRenderTarget(out var target);
+            if (error.Length!=0) return error;
             renderHook=interop.HookFromAddress<RenderDelegate>(target,BeforeRender);
         }
         if (!renderHook.IsEnabled) renderHook.Enable();
-        return true;
+        return "";
     }
 
     private void PrepareRenderFrame()

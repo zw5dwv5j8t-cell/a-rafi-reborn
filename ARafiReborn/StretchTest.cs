@@ -93,8 +93,8 @@ public sealed partial class Plugin
         if (!LoadedSkeleton.Resolve(dog.Address,out _,out var reason)) return reason;
         var description=LoadedSkeleton.Describe(dog.Address,out var compatible);
         if (!compatible || !StretchClip.MatchesRig(description)) return "Skeleton mismatch.";
-        return renderHook!=null || FindRenderTarget()!=0
-            ? "Pose, skeleton and render target found." : "Render target unavailable.";
+        var error=renderHook==null ? FindRenderTarget(out _) : "";
+        return error.Length==0 ? "Pose, skeleton and render target found." : error;
     }
 
     private void StretchReportControls()
@@ -106,7 +106,7 @@ public sealed partial class Plugin
         }
         if (stretch==null) ImGui.SameLine();
         if (ImGui.Button("Copy stretch result"))
-            ImGui.SetClipboardText($"Rafi stretch {typeof(Plugin).Assembly.GetName().Version} | Penumbra {penumbra}\n"+
+            ImGui.SetClipboardText($"Rafi stretch {typeof(Plugin).Assembly.GetName().Version} | Penumbra {penumbra} | Scanner copy {scanner.IsCopy}\n"+
                 $"Check: {(stretchCheck.Length==0 ? "Not run" : stretchCheck)}\n"+
                 $"Last test: {(stretchStatus.Length==0 ? "Not run" : stretchStatus)}\n"+
                 $"Render calls: {renderCalls}, off framework thread: {otherThreads}");
@@ -131,7 +131,8 @@ public sealed partial class Plugin
         lastHead=null;
         stretchFrames=headChanges=0;
         var clip=new StretchClip(buffer.ToArray());
-        if (!EnableStretchRender()) return "Cannot identify a unique render function. Stretch unavailable.";
+        var renderError=EnableStretchRender();
+        if (renderError.Length!=0) return renderError;
         stretch=clip;
         stretchStart=Environment.TickCount64;
         return "Waiting for local pre-render callback.";

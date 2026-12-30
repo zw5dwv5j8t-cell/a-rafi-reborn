@@ -10,6 +10,12 @@ void Check(bool ok, string description)
     count++;
 }
 
+string Lookup(int count,int address) => RenderLookup.Validate(count,address,0x10000,0x1000,0x2000);
+Check(Lookup(1,0x11000)=="" && Lookup(1,0x12fff)=="","live code boundaries accepted");
+Check(Lookup(1,0x91000).Length>0,"copy address rejected");
+Check(Lookup(1,0x10fff).Length>0 && Lookup(1,0x13000).Length>0,"outside live text rejected");
+Check(Lookup(0,0).Contains("not found") && Lookup(2,0).Contains("ambiguous"),"distinct signature failures");
+Check(Lookup(1,0).Contains("resolved"),"unresolved call rejected");
 var gate=new StretchRenderGate();
 Check(!gate.Take(1,1),"no render before activation");
 gate.Arm(1,10);
