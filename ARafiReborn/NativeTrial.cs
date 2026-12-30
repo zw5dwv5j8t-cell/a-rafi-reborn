@@ -17,7 +17,7 @@ public sealed partial class Plugin
 
     private string ExtractTrial(string file)
     {
-        var folder = Path.Combine(pi.GetPluginConfigDirectory(), "NativeTrial-0008");
+        var folder = Path.Combine(pi.GetPluginConfigDirectory(), "NativeTrial-0009");
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, file);
         using var source = typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets." + file)
@@ -103,7 +103,7 @@ public sealed partial class Plugin
             if (code != 0) { StopTrial($"Model registration failed ({code})."); return; }
             step = "redraw";
             RedrawTrial(rat);
-            trialStatus = coat ? "Model and coat requested. Check appearance and movement." : "Model requested with original texture. Coat path unknown.";
+            trialStatus = coat ? "Model and coat requested. Check paw height and posture." : "Model requested with original texture. Coat path unknown.";
         }
         catch (Exception ex) { StopTrial($"{step} failed ({ex.GetType().Name})."); }
     }
@@ -123,7 +123,7 @@ public sealed partial class Plugin
 
     private void TrialControls()
     {
-        ImGui.TextWrapped("Experimental 3D model at fixed size. Temporary until dismissal, mounting, combat or plugin unload.");
+        ImGui.TextWrapped("Fixed-size standing pose. Rafi glides without moving his legs. Temporary until dismissal, mounting, combat or plugin unload.");
         if (trial != Guid.Empty)
         {
             if (ImGui.Button("Remove 3D trial")) StopTrial("Trial removed.");

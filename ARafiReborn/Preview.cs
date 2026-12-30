@@ -61,7 +61,7 @@ public sealed partial class Plugin
 
     private string Inspect(IGameObject rat)
     {
-        var result = "Rafi 0.0.8.0 | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
+        var result = "Rafi 0.0.9.0 | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
         try
         {
             var lookup = pi.GetIpcSubscriber<int, (bool Valid, bool Individual, (Guid Id, string Name) Collection)>("Penumbra.GetCollectionForObject.V5");

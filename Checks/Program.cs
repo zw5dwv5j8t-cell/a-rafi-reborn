@@ -139,7 +139,7 @@ foreach (var bad in new[]{"C:/private/m8007b0001_d.tex","chara/common/m8007b0001
 byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(AppContext.BaseDirectory,"Assets",file));
 var mdl=Asset("Rafi.mdl");
 var desc=ModelV6.Describe(mdl);
-Check(desc.Contains("Bones in model order: 14 "+Skeleton.ModelBones) && desc.Contains("Bone 13 XYZ"),"native rig");
+Check(desc.Contains("Bones in model order: 1 n_root") && desc.Contains("Bone 0 XYZ"),"rigid root binding");
 Check(desc.Contains("Materials: 1 mt_m8007b0001_a.mtrl"),"native material");
 int startV=BitConverter.ToInt32(mdl,16),startI=BitConverter.ToInt32(mdl,28);
 Check(startI-startV==9431*48 && startI+BitConverter.ToInt32(mdl,52)==mdl.Length,"native buffers");
@@ -150,7 +150,7 @@ for(int k=0;k<9431;k++)
     for(int l=0;l<4;l++)
     {
         sum+=mdl[pos+12+l];
-        if(mdl[pos+16+l]>=14) throw new Exception("Bone index");
+        if(mdl[pos+16+l]!=0 || mdl[pos+12+l]!=(l==0 ? 255 : 0)) throw new Exception("Bone index");
     }
     if(sum!=255) throw new Exception("Weight sum");
 }
