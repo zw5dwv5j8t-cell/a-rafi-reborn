@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Enums;
@@ -39,9 +40,10 @@ public sealed partial class Plugin
                 "Penumbra.GetGameObjectResourcePaths.V5").InvokeFunc([rat.ObjectIndex])[0];
             string Describe(string path, string target)
             {
-                string Kind(string value) => string.Equals(value,target,StringComparison.OrdinalIgnoreCase)
-                    ? "hound" : string.Equals(value,path,StringComparison.OrdinalIgnoreCase) ? "rat" : "other";
-                bool listed = tree != null && tree.TryGetValue(target,out var paths) && paths.Contains(path);
+                string Kind(string value) => TrialPaths.MotionKind(value,path,target);
+                var listed = tree == null ? "unavailable" : string.Join(", ",tree
+                    .Where(pair=>pair.Value.Any(source=>source.Equals(path,StringComparison.OrdinalIgnoreCase)))
+                    .Select(pair=>Kind(pair.Key)).Distinct().DefaultIfEmpty("absent"));
                 return $"minion {Kind(actor.InvokeFunc(path,rat.ObjectIndex))}, player {Kind(player.InvokeFunc(path))}, swap listed {listed}";
             }
             result += "\nSkeleton: " + Describe(Skeleton.Path,AnimationFiles.HoundSkeleton);
@@ -68,7 +70,7 @@ public sealed partial class Plugin
     {
         var rat = OwnRat();
         if (rat == null) ImGui.TextWrapped("Enable Rafi and summon Tiny Rat on foot outside combat.");
-        if (trial != Guid.Empty && rat != null && rat.Address == trialRat && ImGui.Button("Check Rafi motion"))
+        if (trial != Guid.Empty && !standingOnly && rat != null && rat.Address == trialRat && ImGui.Button("Check Rafi motion"))
             report = MotionCheck(rat);
         if (ImGui.Button("Check Tiny Rat"))
             report = rat == null ? "Own Tiny Rat unavailable." : Inspect(rat);

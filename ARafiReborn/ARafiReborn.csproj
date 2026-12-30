@@ -1,6 +1,6 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.0.15.0</Version>
+    <Version>0.0.16.0</Version>
     <Author>Hani</Author>
     <Name>A Rafi Reborn</Name>
     <Punchline>Turn your own Tiny Rat into Rafi.</Punchline>

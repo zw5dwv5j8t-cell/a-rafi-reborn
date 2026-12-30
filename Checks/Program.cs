@@ -176,6 +176,10 @@ foreach(var file in new[]{"Coat.tex","Flat.tex","Matte.tex"})
 var trialId=Guid.NewGuid();
 var ownerId=Guid.NewGuid();
 Check(TrialPaths.Isolated(trialId,trialId,ownerId,[]),"dedicated collection");
+Check(TrialPaths.MotionKind(@"chara\hound","rat","chara/hound")=="hound","Windows separators");
+Check(TrialPaths.MotionKind("|id|HOUND","rat","hound")=="prefixed hound","prefixed swap");
+Check(TrialPaths.MotionKind(@"C:\private\hound","rat","hound")=="local","private path redacted");
+Check(TrialPaths.MotionKind("not/hound","rat","hound")=="other","reject suffix match");
 Check(!TrialPaths.Isolated(trialId,trialId,trialId,[]),"reject owner sharing");
 Check(!TrialPaths.Isolated(trialId,trialId,ownerId,[trialId]),"reject other minion sharing");
 Check(!TrialPaths.Isolated(trialId,trialId,ownerId,[null]),"reject unresolved minion");
@@ -184,7 +188,7 @@ Check(!TrialPaths.Isolated(Guid.Empty,Guid.Empty,ownerId,[]),"reject empty assig
 var mods = Directory.CreateTempSubdirectory("Rafi mods ");
 try
 {
-    foreach (var name in new[] { "Hound.mdl", "Coat.tex", "Flat.tex", "Matte.tex" })
+    foreach (var name in new[] { "Rafi.mdl", "Hound.mdl", "Coat.tex", "Flat.tex", "Matte.tex" })
     {
         var bytes = Asset(name);
         var path = SyncAssets.Store(mods.FullName, name, bytes);

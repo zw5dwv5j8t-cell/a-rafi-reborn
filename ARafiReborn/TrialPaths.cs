@@ -9,6 +9,22 @@ public static class TrialPaths
         => trial != Guid.Empty && rat == trial && owner.HasValue && owner != trial
             && others.All(id => id.HasValue && id != trial);
 
+    // Only return fixed labels, never local file names or collection identifiers.
+    internal static string MotionKind(string value, string path, string target)
+    {
+        if (string.IsNullOrEmpty(value)) return "empty";
+        var normalized = value.Replace((char)92, '/');
+        var prefix = "";
+        if (normalized.StartsWith('|') && normalized.IndexOf('|', 1) is int end && end > 0)
+        {
+            prefix = "prefixed ";
+            normalized = normalized[(end+1)..];
+        }
+        if (normalized.Equals(target, StringComparison.OrdinalIgnoreCase)) return prefix+"hound";
+        if (normalized.Equals(path, StringComparison.OrdinalIgnoreCase)) return prefix+"rat";
+        return prefix+(normalized.StartsWith('/') || normalized.Contains(':') ? "local" : "other");
+    }
+
     // Do not redirect shared/common textures or local paths from a resource tree.
     public static string Asset(string path)
     {

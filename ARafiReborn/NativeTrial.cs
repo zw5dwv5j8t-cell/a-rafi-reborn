@@ -14,6 +14,7 @@ public sealed partial class Plugin
     private string trialStatus = "";
     private long nextTrialCheck;
     private bool cleanupPending;
+    private bool standingOnly;
     private string animationDiagnostic = "";
 
     private static string ExtractTrial(string root, string file)
@@ -72,7 +73,7 @@ public sealed partial class Plugin
         files[Skeleton.Path] = AnimationFiles.HoundSkeleton;
     }
 
-    private void StartTrial(IGameObject rat)
+    private void StartTrial(IGameObject rat, bool standing = false)
     {
         animationDiagnostic = "";
         string step = "resource lookup";
@@ -92,9 +93,9 @@ public sealed partial class Plugin
             step = "Penumbra mod directory lookup";
             var root = pi.GetIpcSubscriber<string>("Penumbra.GetModDirectory").InvokeFunc();
             step = "Preparing Rafi in the Penumbra mod folder";
-            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial(root, "Hound.mdl") };
+            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial(root, standing ? "Rafi.mdl" : "Hound.mdl") };
             step = "animation preparation";
-            try { AddHoundMotion(files); }
+            try { if (!standing) AddHoundMotion(files); }
             catch (InvalidDataException)
             {
                 animationDiagnostic = "Royal Hound or Tiny Rat resources missing or incompatible.";
@@ -112,6 +113,7 @@ public sealed partial class Plugin
             var created = pi.GetIpcSubscriber<string,string,(int Code,Guid Id)>("Penumbra.CreateTemporaryCollection.V6")
                 .InvokeFunc("ARafiReborn","Rafi native trial");
             if (created.Code != 0 || created.Id == Guid.Empty) { trialStatus = $"Collection error {created.Code}."; return; }
+            standingOnly = standing;
             trial = created.Id;
             trialRat = rat.Address;
             step = "minion assignment";
@@ -148,6 +150,7 @@ public sealed partial class Plugin
     {
         if (trial != Guid.Empty)
         {
+            if (standingOnly) ImGui.TextWrapped("Standing pose for Lightless. Rafi glides while moving.");
             ImGui.TextWrapped("Rafi is active until dismissal, mounting, combat or plugin unload.");
             if (ImGui.Button("Restore Tiny Rat")) StopTrial("Rafi removed.");
         }
@@ -156,7 +159,12 @@ public sealed partial class Plugin
             var rat = OwnRat();
             if (rat == null || !rat.IsTargetable || penumbra != "Enabled")
                 ImGui.TextWrapped("Enable Penumbra and summon Tiny Rat on foot outside combat.");
-            else if (ImGui.Button("Show Rafi")) StartTrial(rat);
+            else
+            {
+                if (ImGui.Button("Show Rafi")) StartTrial(rat);
+                else if (ImGui.Button("Show standing Rafi")) StartTrial(rat, true);
+                ImGui.TextWrapped("If friends see a twisted Rafi, try the standing pose. It disables walking for everyone, including you.");
+            }
         }
         if (trialStatus.Length > 0) ImGui.TextWrapped(trialStatus);
         if (animationDiagnostic.Length > 0 && ImGui.Button("Copy animation check"))
