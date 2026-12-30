@@ -28,10 +28,48 @@ public sealed partial class Plugin
             rat.Address, rat.BaseId, rat.ObjectKind == ObjectKind.Companion) ? rat : null;
     }
 
+    private string MotionCheck(IGameObject rat)
+    {
+        var result = "Rafi motion check " + typeof(Plugin).Assembly.GetName().Version;
+        try
+        {
+            var actor = pi.GetIpcSubscriber<string,int,string>("Penumbra.ResolveGameObjectPath");
+            var player = pi.GetIpcSubscriber<string,string>("Penumbra.ResolvePlayerPath");
+            var tree = pi.GetIpcSubscriber<ushort[], Dictionary<string,HashSet<string>>?[]>(
+                "Penumbra.GetGameObjectResourcePaths.V5").InvokeFunc([rat.ObjectIndex])[0];
+            string Describe(string path, string target)
+            {
+                string Kind(string value) => string.Equals(value,target,StringComparison.OrdinalIgnoreCase)
+                    ? "hound" : string.Equals(value,path,StringComparison.OrdinalIgnoreCase) ? "rat" : "other";
+                bool listed = tree != null && tree.TryGetValue(target,out var paths) && paths.Contains(path);
+                return $"minion {Kind(actor.InvokeFunc(path,rat.ObjectIndex))}, player {Kind(player.InvokeFunc(path))}, swap listed {listed}";
+            }
+            result += "\nSkeleton: " + Describe(Skeleton.Path,AnimationFiles.HoundSkeleton);
+            result += "\nMotion: " + Describe(AnimationFiles.Path,AnimationFiles.HoundMotion);
+        }
+        catch (Exception) { result += "\nPenumbra comparison unavailable."; }
+        try
+        {
+            var sk = data.GetFile(AnimationFiles.HoundSkeleton)?.Data;
+            var pap = data.GetFile(AnimationFiles.HoundMotion)?.Data;
+            using var stream = typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets.HoundStretch.bin");
+            if (stream == null || sk == null || pap == null) return result + "\nMissing stretch input.";
+            var poses = new byte[223*29*48];
+            stream.ReadExactly(poses);
+            var candidate = AnimationFiles.StretchProbe(sk,pap,poses);
+            result += $"\nStretch dry run passed ({candidate.Length} bytes). Walk and idle preserved. No playback.";
+        }
+        catch (System.IO.InvalidDataException ex) { result += "\nStretch dry run stopped: " + ex.Message; }
+        catch (Exception ex) { result += "\nStretch check unavailable: " + ex.GetType().Name; }
+        return result;
+    }
+
     private void DiagnosticControls()
     {
         var rat = OwnRat();
         if (rat == null) ImGui.TextWrapped("Enable Rafi and summon Tiny Rat on foot outside combat.");
+        if (trial != Guid.Empty && rat != null && rat.Address == trialRat && ImGui.Button("Check Rafi motion"))
+            report = MotionCheck(rat);
         if (ImGui.Button("Check Tiny Rat"))
             report = rat == null ? "Own Tiny Rat unavailable." : Inspect(rat);
         if (report.Length == 0) return;

@@ -9,7 +9,8 @@
     <Compile Include="../ARafiReborn/TrialPaths.cs" Link="TrialPaths.cs" />
     <Compile Include="../ARafiReborn/SyncAssets.cs" Link="SyncAssets.cs" />
     <Compile Include="../ARafiReborn/AnimationFiles.cs" Link="AnimationFiles.cs" />
-    <None Include="../ARafiReborn/Assets/*.hkx;../ARafiReborn/Assets/*.mdl;../ARafiReborn/Assets/*.tex" Link="Assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../ARafiReborn/HoundStretch.cs" Link="HoundStretch.cs" />
+    <None Include="../ARafiReborn/Assets/*.bin;../ARafiReborn/Assets/*.hkx;../ARafiReborn/Assets/*.mdl;../ARafiReborn/Assets/*.tex" Link="Assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../ARafiReborn/Skeleton.cs" Link="Skeleton.cs" />
     <Reference Include="Newtonsoft.Json" HintPath="$(DALAMUD_HOME)/Newtonsoft.Json.dll" />
   </ItemGroup>

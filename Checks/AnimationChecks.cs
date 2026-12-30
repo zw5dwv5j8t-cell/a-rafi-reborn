@@ -82,6 +82,7 @@ static class AnimationChecks
                 Write(hp,8,3+(8504<<16)); Write(hp,22,26720);
                 Encoding.ASCII.GetBytes("cbbm_02f_lp0").CopyTo(hp,26);
                 AnimationFiles.ValidateHoundSwap(sk,pap,hs,hp);
+                StretchChecks.Run(check,asset,hs,hp);
                 check(hp[28]=='b' && pap[28]=='n',"preserve distinct movement identifiers");
                 void BadSwap(byte[] bone,byte[] motion)
                 {

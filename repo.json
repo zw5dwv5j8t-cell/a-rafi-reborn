@@ -8,15 +8,15 @@
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.14.0",
+    "TestingAssemblyVersion": "0.0.15.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798653356",
-    "TestingChangelog": "Tests a fix for distorted minions seen by Lightless pairs. Rafi’s model and textures now go in the Penumbra mod folder. Summon Tiny Rat, open /rafi and choose Show Rafi. Check with a paired friend while standing and walking. Restore Tiny Rat to revert.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.14.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.14.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.14.0/ARafiReborn.zip"
+    "LastUpdate": "1798653772",
+    "TestingChangelog": "Investigates distorted motion for Lightless pairs. Show Rafi, walk a few steps and stop. Open Diagnostics, select Check Rafi motion, then Copy last check. This build tests stretch conversion without playing it.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.15.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.15.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.15.0/ARafiReborn.zip"
   }
 ]

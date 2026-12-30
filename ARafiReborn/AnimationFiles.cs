@@ -41,6 +41,20 @@ public static class AnimationFiles
         Require(rat == 10 && dog == 10, "Unrecognized Royal Hound or Tiny Rat revision");
     }
 
+    // Offline probe only. No registration, disk writes or transfer of the local PAP.
+    internal static byte[] StretchProbe(byte[] sk, byte[] pap, byte[] poses)
+    {
+        Require(Validate(sk,pap,8504,128,26720,"cbbm_02f_lp0")==10,"Hound revision");
+        var motion=HoundStretch.Merge(pap[146..26720],poses);
+        int timeline=(146+motion.Length+15)&~15;
+        var result=new byte[timeline+pap.Length-26720];
+        pap.AsSpan(0,146).CopyTo(result);
+        BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(22),timeline);
+        motion.CopyTo(result,146);
+        pap.AsSpan(26720).CopyTo(result.AsSpan(timeline));
+        return result;
+    }
+
     private static int Validate(byte[] sk, byte[] pap, int model, int offset, int end, string movement)
     {
         Require(sk.Length is > 144 and < 4194304 && BitConverter.ToUInt32(sk)==0x736b6c62 &&

@@ -1,10 +1,10 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.0.14.0</Version>
+    <Version>0.0.15.0</Version>
     <Author>Hani</Author>
     <Name>A Rafi Reborn</Name>
     <Punchline>Turn your own Tiny Rat into Rafi.</Punchline>
     <Description>Summon Tiny Rat and open /rafi to show Rafi with Royal Hound motion through Penumbra.</Description>
   </PropertyGroup>
-  <ItemGroup><EmbeddedResource Include="Assets/Rafi.mdl;Assets/Coat.tex;Assets/Flat.tex;Assets/Matte.tex;Assets/Canine.mdl;Assets/Hound.mdl;Assets/rafi-skel.hkx;Assets/rafi-anim.hkx;Assets/skel-10.hkx;Assets/anim-10.hkx;Assets/skel-14.hkx;Assets/anim-14.hkx" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="Assets/Rafi.mdl;Assets/Coat.tex;Assets/Flat.tex;Assets/Matte.tex;Assets/Canine.mdl;Assets/Hound.mdl;Assets/HoundStretch.bin;Assets/rafi-skel.hkx;Assets/rafi-anim.hkx;Assets/skel-10.hkx;Assets/anim-10.hkx;Assets/skel-14.hkx;Assets/anim-14.hkx" /></ItemGroup>
 </Project>
