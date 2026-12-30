@@ -29,7 +29,7 @@ public sealed partial class Plugin : IDalamudPlugin
     private string penumbra = "Checking...";
     private long nextCheck;
 
-    public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IObjectTable objects, INamePlateGui plates, ITextureProvider textures, IGameGui gui, ICondition conditions)
+    public Plugin(IDalamudPluginInterface pi, ICommandManager commands, IObjectTable objects, INamePlateGui plates, ITextureProvider textures, IGameGui gui, ICondition conditions, IDataManager data)
     {
         this.pi = pi;
         this.commands = commands;
@@ -37,6 +37,7 @@ public sealed partial class Plugin : IDalamudPlugin
         this.plates = plates;
         this.gui = gui;
         this.conditions = conditions;
+        this.data = data;
         portrait = textures.GetFromManifestResource(typeof(Plugin).Assembly, "ARafiReborn.Assets.Rafi.png");
         config = pi.GetPluginConfig() as Configuration ?? new();
         registered = commands.AddHandler("/rafi", new CommandInfo((_, _) => Open()) { HelpMessage = "Open A Rafi Reborn settings." });

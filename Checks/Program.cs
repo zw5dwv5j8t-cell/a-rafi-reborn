@@ -33,4 +33,9 @@ Check(Report.SafePath("chara/monster/m8007/obj/body/b0001/model/m8007b0001.mdl")
 Check(Report.SafePath("chara/monster/m8007/skeleton/base/b0001/skl_m8007b0001.sklb"), "skeleton");
 Check(!Report.SafePath("C:/Users/private/file.mdl"), "local path");
 Check(!Report.SafePath("chara/monster/../private.mdl"), "traversal");
+Check(Report.Names("root\0leg\0"u8.ToArray(), [5,0]) == "2 leg root", "offset order");
+Check(Report.Names([65], [0]) == "invalid name", "missing terminator");
+Check(Report.Names([], [uint.MaxValue]) == "invalid offset", "offset range");
+Check(Report.Names("C:/private\0"u8.ToArray(), [0]) == "unsupported name", "exclude filesystem");
+Check(Report.Bounds([0,0,0],[1,2,3]).Contains("2.0000"), "model dimensions");
 Console.WriteLine($"{count} checks passed");
