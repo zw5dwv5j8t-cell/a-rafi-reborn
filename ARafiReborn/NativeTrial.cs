@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Game.ClientState.Objects.Types;
+
+namespace ARafiReborn;
+
+public sealed partial class Plugin
+{
+    private Guid trial;
+    private nint trialRat;
+    private string trialStatus = "";
+    private long nextTrialCheck;
+    private bool cleanupPending;
+
+    private string ExtractTrial(string file)
+    {
+        var folder = Path.Combine(pi.GetPluginConfigDirectory(), "NativeTrial-0008");
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder, file);
+        using var source = typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets." + file)
+            ?? throw new InvalidDataException();
+        using var output = File.Create(path);
+        source.CopyTo(output);
+        return path;
+    }
+
+    private bool IsIsolated(IGameObject rat)
+    {
+        var lookup = pi.GetIpcSubscriber<int, (bool Valid, bool Individual, (Guid Id, string Name) Collection)>("Penumbra.GetCollectionForObject.V5");
+        Guid? Effective(IGameObject obj)
+        {
+            var match = lookup.InvokeFunc(obj.ObjectIndex);
+            return match.Valid ? match.Collection.Id : null;
+        }
+        var others = objects.Where(other => other.Address != trialRat &&
+            other.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.Companion &&
+            other.BaseId == Preferences.TinyRat && other.IsValid()).Select(Effective);
+        return TrialPaths.Isolated(trial, Effective(rat), Effective(objects.LocalPlayer!), others);
+    }
+
+    private void RedrawTrial(IGameObject rat)
+        => pi.GetIpcSubscriber<int,int,object>("Penumbra.RedrawObject.V5").InvokeAction(rat.ObjectIndex,0);
+
+    private void StopTrial(string message)
+    {
+        trialStatus = message;
+        if (trial == Guid.Empty) return;
+        cleanupPending = true;
+        try
+        {
+            var code = pi.GetIpcSubscriber<Guid,int>("Penumbra.DeleteTemporaryCollection.V5").InvokeFunc(trial);
+            if (code is not (0 or 1 or 2)) throw new InvalidOperationException();
+            trial = Guid.Empty;
+            cleanupPending = false;
+            if (OwnRat() is { } rat && rat.Address == trialRat) RedrawTrial(rat);
+        }
+        catch (Exception)
+        {
+            trialStatus = cleanupPending ? "Cleanup pending. Enable Penumbra and retry removal, or restart the game."
+                : "Trial removed. Dismiss and resummon Tiny Rat to refresh.";
+        }
+    }
+
+    private void StartTrial(IGameObject rat)
+    {
+        string step = "resource lookup";
+        try
+        {
+            var tree = pi.GetIpcSubscriber<ushort[], Dictionary<string,HashSet<string>>?[]>(
+                "Penumbra.GetGameObjectResourcePaths.V5").InvokeFunc(new ushort[]{rat.ObjectIndex}).Single();
+            if (tree == null) { trialStatus = "Wait for Tiny Rat to load."; return; }
+            var paths = tree.Keys.Concat(tree.Values.SelectMany(x=>x)).ToHashSet(StringComparer.Ordinal);
+            if (!paths.Contains(Report.ModelPath) || !paths.Contains(Skeleton.Path))
+            { trialStatus = "Expected Tiny Rat resources unavailable."; return; }
+            step = "asset preparation";
+            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial("Rafi.mdl") };
+            bool coat = false;
+            foreach (var path in paths)
+            {
+                var asset = TrialPaths.Asset(path);
+                if (asset.Length == 0) continue;
+                files[path] = ExtractTrial(asset);
+                coat |= asset == "Coat.tex";
+            }
+            step = "temporary collection";
+            var created = pi.GetIpcSubscriber<string,string,(int Code,Guid Id)>("Penumbra.CreateTemporaryCollection.V6")
+                .InvokeFunc("ARafiReborn","Rafi native trial");
+            if (created.Code != 0 || created.Id == Guid.Empty) { trialStatus = $"Collection error {created.Code}."; return; }
+            trial = created.Id;
+            trialRat = rat.Address;
+            step = "minion assignment";
+            var code = pi.GetIpcSubscriber<Guid,int,bool,int>("Penumbra.AssignTemporaryCollection.V5")
+                .InvokeFunc(trial,rat.ObjectIndex,false);
+            if (code != 0) { StopTrial($"Assignment refused ({code}). Existing assignments kept."); return; }
+            step = "collection isolation";
+            if (OwnRat()?.Address != trialRat || !IsIsolated(rat)) { StopTrial("Could not isolate Tiny Rat. Trial cancelled."); return; }
+            step = "temporary model";
+            code = pi.GetIpcSubscriber<string,Guid,Dictionary<string,string>,string,int,int>("Penumbra.AddTemporaryMod.V5")
+                .InvokeFunc("ARafiReborn",trial,files,"",10000);
+            if (code != 0) { StopTrial($"Model registration failed ({code})."); return; }
+            step = "redraw";
+            RedrawTrial(rat);
+            trialStatus = coat ? "Model and coat requested. Check appearance and movement." : "Model requested with original texture. Coat path unknown.";
+        }
+        catch (Exception ex) { StopTrial($"{step} failed ({ex.GetType().Name})."); }
+    }
+
+    private void MonitorTrial()
+    {
+        if (trial == Guid.Empty || Environment.TickCount64 < nextTrialCheck) return;
+        nextTrialCheck = Environment.TickCount64 + 1000;
+        try
+        {
+            var rat = OwnRat();
+            if (cleanupPending || rat == null || rat.Address != trialRat || CheckPenumbra() != "Enabled" || !IsIsolated(rat))
+                StopTrial("Trial ended.");
+        }
+        catch (Exception) { StopTrial("Trial interrupted."); }
+    }
+
+    private void TrialControls()
+    {
+        ImGui.TextWrapped("Experimental 3D model at fixed size. Temporary until dismissal, mounting, combat or plugin unload.");
+        if (trial != Guid.Empty)
+        {
+            if (ImGui.Button("Remove 3D trial")) StopTrial("Trial removed.");
+        }
+        else if (ImGui.Button("Try 3D Rafi"))
+        {
+            var rat = OwnRat();
+            if (rat == null || !rat.IsTargetable || CheckPenumbra() != "Enabled")
+                trialStatus = "Enable Penumbra and Rafi, then summon Tiny Rat on foot outside combat.";
+            else { preview = false; StartTrial(rat); }
+        }
+        if (trialStatus.Length > 0) ImGui.TextWrapped(trialStatus);
+    }
+}

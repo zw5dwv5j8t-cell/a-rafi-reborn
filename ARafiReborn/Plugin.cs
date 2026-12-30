@@ -84,6 +84,7 @@ public sealed partial class Plugin : IDalamudPlugin
 
     private void Draw()
     {
+        MonitorTrial();
         if (!open) return;
         ImGui.SetNextWindowSize(new(490, 460), ImGuiCond.FirstUseEver);
         var visible = ImGui.Begin("A Rafi Reborn###ARafiReborn", ref open);
@@ -102,6 +103,7 @@ public sealed partial class Plugin : IDalamudPlugin
             var height = config.HeightCm;
             if (ImGui.Checkbox("Enable Rafi and rename Tiny Rat", ref enabled))
             {
+                if (!enabled) StopTrial("Trial removed.");
                 config.Enabled = enabled;
                 Save(true);
             }
@@ -110,6 +112,7 @@ public sealed partial class Plugin : IDalamudPlugin
             if (ImGui.IsItemDeactivatedAfterEdit()) Save(false);
             if (ImGui.Button("Reset to defaults"))
             {
+                StopTrial("Trial removed.");
                 config.Reset();
                 preview = false;
                 report = "";
@@ -117,6 +120,7 @@ public sealed partial class Plugin : IDalamudPlugin
             }
             ImGui.Separator();
             ImGui.TextUnformatted("Penumbra: " + penumbra);
+            TrialControls();
             PreviewControls();
         }
         finally { ImGui.End(); }
@@ -130,6 +134,7 @@ public sealed partial class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
+        StopTrial("Trial removed.");
         plates.OnNamePlateUpdate -= UpdatePlates;
         pi.UiBuilder.Draw -= Draw;
         pi.UiBuilder.OpenMainUi -= Open;

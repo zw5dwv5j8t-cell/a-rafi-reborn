@@ -131,4 +131,50 @@ foreach (int width in new[]{4,8})
     Check(Skeleton.Describe(file).Contains("invalid fixups"),"unsafe offset");
 }
 Check(Skeleton.Describe(null).Contains("missing"),"missing skeleton");
+const string prefix = "chara/monster/m8007/obj/body/b0001/texture/";
+Check(TrialPaths.Asset(prefix+"v01_m8007b0001_d.tex")=="Coat.tex","coat path");
+Check(TrialPaths.Asset(prefix+"m8007b0001_n.tex")=="Flat.tex","normal path");
+foreach (var bad in new[]{"C:/private/m8007b0001_d.tex","chara/common/m8007b0001_d.tex",prefix+"../m8007b0001_d.tex",prefix+"m8007b0001_s.tex",prefix+"m8008b0001_d.tex"})
+    Check(TrialPaths.Asset(bad)=="","reject unrelated texture");
+byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(AppContext.BaseDirectory,"Assets",file));
+var mdl=Asset("Rafi.mdl");
+var desc=ModelV6.Describe(mdl);
+Check(desc.Contains("Bones in model order: 14 "+Skeleton.ModelBones) && desc.Contains("Bone 13 XYZ"),"native rig");
+Check(desc.Contains("Materials: 1 mt_m8007b0001_a.mtrl"),"native material");
+int startV=BitConverter.ToInt32(mdl,16),startI=BitConverter.ToInt32(mdl,28);
+Check(startI-startV==9431*48 && startI+BitConverter.ToInt32(mdl,52)==mdl.Length,"native buffers");
+for(int k=0;k<9431;k++)
+{
+    int pos=startV+k*20;
+    int sum=0;
+    for(int l=0;l<4;l++)
+    {
+        sum+=mdl[pos+12+l];
+        if(mdl[pos+16+l]>=14) throw new Exception("Bone index");
+    }
+    if(sum!=255) throw new Exception("Weight sum");
+}
+for(int k=0;k<45900;k++)
+    if(BitConverter.ToUInt16(mdl,startI+2*k)>=9431) throw new Exception("Vertex index");
+foreach(var file in new[]{"Coat.tex","Flat.tex"})
+{
+    var tex=Asset(file);
+    int size=BitConverter.ToUInt16(tex,8),offset=80;
+    Check(BitConverter.ToInt32(tex,4)==0x1450 && size==BitConverter.ToUInt16(tex,10),"BGRA texture");
+    for(int k=0;k<tex[14];k++)
+    {
+        if(BitConverter.ToInt32(tex,28+k*4)!=offset) throw new Exception("Mip offset");
+        offset+=size*size*4;
+        size/=2;
+    }
+    Check(size==0 && offset==tex.Length,"complete mip chain");
+}
+var trialId=Guid.NewGuid();
+var ownerId=Guid.NewGuid();
+Check(TrialPaths.Isolated(trialId,trialId,ownerId,[]),"dedicated collection");
+Check(!TrialPaths.Isolated(trialId,trialId,trialId,[]),"reject owner sharing");
+Check(!TrialPaths.Isolated(trialId,trialId,ownerId,[trialId]),"reject other minion sharing");
+Check(!TrialPaths.Isolated(trialId,trialId,ownerId,[null]),"reject unresolved minion");
+Check(!TrialPaths.Isolated(trialId,ownerId,ownerId,[]),"reject ignored assignment");
+Check(!TrialPaths.Isolated(Guid.Empty,Guid.Empty,ownerId,[]),"reject empty assignment");
 Console.WriteLine($"{count} checks passed");

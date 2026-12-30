@@ -1,15 +1,17 @@
-# A Rafi Reborn · Windows trial 0.0.7.0
+# A Rafi Reborn · Windows trial 0.0.8.0
 
-This local Dalamud API 15 test keeps the original Tiny Rat visible. Rafi's name and optional flat size guide are visible only on this computer. The guide uses the v7 expression. It faces one direction, can overlap scenery and is most useful on level ground with the camera near shoulder height.
+This experimental build adds an optional 3D Rafi model for your own Tiny Rat. It requires Penumbra. The first in-game test is pending.
 
 1. In Dalamud Settings → Experimental → Custom Plugin Repositories, add and enable `https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repo.json`. Enable **Get plugin testing builds** and save.
 2. Open `/xlplugins`, find **A Rafi Reborn** and install the testing build. Unload any development copy first.
-3. On foot outside combat, summon Tiny Rat with minion nameplates visible. Open `/rafi`. Your minion should say **Rafi**. If another player's Tiny Rat is nearby, theirs should keep its usual name.
-4. Tick **Show size beside Tiny Rat while open**. Try changing shoulder height, then reset to return to 58 cm. Reset also switches off the guide. Closing the window hides it.
-5. With Penumbra enabled, click **Check Tiny Rat**, then **Copy last check**. Paste the result back in chat. Zero other rats compared is inconclusive. The check reads collection relationships, game model paths, version 6 model and bone bounds, ordered bone names and material names. The button reads the loaded minion’s reference skeleton for parent indices and local resting transforms, with a base file fallback. Tiny Rat can move normally. Copy the full report even if extraction fails. If model data is missing, the check may show candidate bone names. These are unverified. It changes no mods and sends nothing automatically.
-6. Dismiss, switch minions, mount and change zones. Watch for the name or guide transferring to another minion. Disable Rafi and check that Tiny Rat returns. If anything goes wrong, disable the plugin and dismiss and resummon. Uninstall it and remove the custom repository to end the trial.
+3. Enable Penumbra and summon Tiny Rat on foot outside combat. Wait for it to appear.
+4. Open `/rafi`, enable Rafi and select **Try 3D Rafi**. Watch the model while standing and walking. If nothing changes, note the status under the button. No diagnostic report is needed.
+5. Select **Remove 3D trial** to restore Tiny Rat. If needed, dismiss and resummon. If removal stays pending, enable Penumbra and retry removal or restart the game.
 
-No native model replacement, animation, sounds or Lightless sharing yet. This build has passed local checks and still needs its first game test.
+The trial requests a temporary collection without forcing an existing assignment. It cancels if it cannot verify a separate collection. Dismissing, mounting, entering combat or unloading the plugin ends the trial. Closing the window leaves it running.
+
+The 3D model has fixed size. The height slider only changes the flat guide. The original texture may appear if the coat path is unknown. Appearance, native movement and isolation are unverified in-game. Custom animations, sounds and Lightless visibility are outside this trial.
+
 ## Local checks
 
 With .NET 10 and DALAMUD_HOME set to the API 15 assembly directory, run from this directory:

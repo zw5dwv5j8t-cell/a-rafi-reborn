@@ -6,6 +6,8 @@
   <ItemGroup>
     <Compile Include="../ARafiReborn/Rules.cs" Link="Rules.cs" />
     <Compile Include="../ARafiReborn/ModelV6.cs" Link="ModelV6.cs" />
+    <Compile Include="../ARafiReborn/TrialPaths.cs" Link="TrialPaths.cs" />
+    <None Include="../ARafiReborn/Assets/*.mdl;../ARafiReborn/Assets/*.tex" Link="Assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../ARafiReborn/Skeleton.cs" Link="Skeleton.cs" />
     <Reference Include="Newtonsoft.Json" HintPath="$(DALAMUD_HOME)/Newtonsoft.Json.dll" />
   </ItemGroup>

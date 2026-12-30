@@ -3,20 +3,20 @@
     "Author": "Hani",
     "Name": "A Rafi Reborn",
     "InternalName": "ARafiReborn",
-    "Description": "Use /rafi for a local nameplate, size overlay and read-only Penumbra checks. No native model replacement yet.",
+    "Description": "Use /rafi for a local nameplate, size overlay and read-only Penumbra checks. Optional temporary 3D trial via Penumbra.",
     "Punchline": "Preview Rafi's name on your own Tiny Rat.",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.7.0",
+    "TestingAssemblyVersion": "0.0.8.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798634331",
-    "TestingChangelog": "Check Tiny Rat now reads the loaded reference skeleton on request. The minion can move normally. Copy the full report once. No model replacement yet.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.7.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.7.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.7.0/ARafiReborn.zip"
+    "LastUpdate": "1798635760",
+    "TestingChangelog": "First optional 3D trial. Summon Tiny Rat with Penumbra enabled, open /rafi and choose Try 3D Rafi. Use Remove 3D trial to revert. Fixed size, in-game appearance unverified.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.8.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.8.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.8.0/ARafiReborn.zip"
   }
 ]
