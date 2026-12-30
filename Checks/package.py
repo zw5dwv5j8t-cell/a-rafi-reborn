@@ -9,6 +9,6 @@ with zipfile.ZipFile(base / "ARafiReborn/latest.zip") as archive:
     manifest = json.loads(archive.read("ARafiReborn.json"))
     assert manifest["DalamudApiLevel"] == 15
     assert manifest["InternalName"] == "ARafiReborn"
-    assert manifest["AssemblyVersion"] == "0.0.3.0"
+    assert manifest["AssemblyVersion"] == "0.0.4.0"
     assert b"/home/" not in archive.read("ARafiReborn.deps.json")
     print("Archive files, bytes and manifest verified")

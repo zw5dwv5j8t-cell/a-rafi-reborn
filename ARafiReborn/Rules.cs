@@ -1,3 +1,4 @@
+#nullable enable annotations
 namespace ARafiReborn;
 
 public class Preferences
@@ -52,6 +53,33 @@ public static class Report
         }
         return $"{names.Count} " + string.Join(" ", names);
     }
+    public static string Field(string label, System.Func<string> read)
+    {
+        try { return "\n" + label + ": " + read(); }
+        catch (System.Exception ex) { return "\n" + label + ": unavailable (" + ex.GetType().Name + ")"; }
+    }
+
+    // Heuristic only. Report short identifier candidates, never arbitrary file strings.
+    public static string Hints(byte[]? bytes)
+    {
+        if (bytes == null || bytes.Length < 4) return "no data";
+        var found = new System.Collections.Generic.SortedSet<string>(System.StringComparer.Ordinal);
+        int start = 0;
+        for (int i = 0; i < System.Math.Min(bytes.Length, 65536) && found.Count < 96; i++)
+        {
+            if (bytes[i] != 0) continue;
+            if (i - start is >= 4 and <= 48 && bytes[start + 1] == '_' &&
+                (bytes[start] == 'j' || bytes[start] == 'n' || bytes[start] == 'i'))
+            {
+                var name = System.Text.Encoding.ASCII.GetString(bytes, start, i - start);
+                if (System.Linq.Enumerable.All(name, c => char.IsAsciiLetterOrDigit(c) || c == '_'))
+                    found.Add(name);
+            }
+            start = i + 1;
+        }
+        return $"Header {System.BitConverter.ToUInt32(bytes, 0):X8}, candidate bones {found.Count} " + string.Join(" ", found);
+    }
+
     public static bool SafePath(string path)
         => path.StartsWith("chara/monster/", System.StringComparison.Ordinal)
         && path.Length < 160 && !path.Contains("..")

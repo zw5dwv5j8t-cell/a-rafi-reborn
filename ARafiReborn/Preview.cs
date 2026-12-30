@@ -61,7 +61,7 @@ public sealed partial class Plugin
 
     private string Inspect(IGameObject rat)
     {
-        var result = "Rafi 0.0.3.0 | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
+        var result = "Rafi 0.0.4.0 | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
         try
         {
             var lookup = pi.GetIpcSubscriber<int, (bool Valid, bool Individual, (Guid Id, string Name) Collection)>("Penumbra.GetCollectionForObject.V5");
@@ -97,16 +97,31 @@ public sealed partial class Plugin
             result += paths.Count == 0 ? "\nNo monster model or skeleton paths found." : "\n" + string.Join("\n", paths);
         }
         catch (Exception) { result += "\nResource check unavailable."; }
+        var model = ReadBaseModel(out var status);
+        result += "\nBase model: " + status;
+        if (model != null)
+        {
+            result += Report.Field("XYZ bounds", () => Report.Bounds(model.ModelBoundingBoxes.Min, model.ModelBoundingBoxes.Max));
+            result += Report.Field("Bones", () => Report.Names(model.Strings, model.BoneNameOffsets));
+            result += Report.Field("Materials", () => Report.Names(model.Strings, model.MaterialNameOffsets));
+        }
+        if (model == null || model.BoneNameOffsets is not { Length: > 0 } || model.ModelBoundingBoxes.Min == null)
+            result += Report.Field("Raw model hints", () => Report.Hints(data.GetFile(Report.ModelPath)?.Data));
+        return result;
+    }
+
+    private Lumina.Data.Files.MdlFile? ReadBaseModel(out string status)
+    {
         try
         {
             var model = data.GetFile<Lumina.Data.Files.MdlFile>(Report.ModelPath);
-            if (model == null) return result + "\nBase model unavailable.";
-            var bounds = model.ModelBoundingBoxes;
-            result += "\nBase model " + Report.Bounds(bounds.Min, bounds.Max);
-            result += "\nBones: " + Report.Names(model.Strings, model.BoneNameOffsets);
-            result += "\nMaterials: " + Report.Names(model.Strings, model.MaterialNameOffsets);
+            status = model == null ? "missing" : "loaded";
+            return model;
         }
-        catch (Exception) { result += "\nBase model metadata unavailable."; }
-        return result;
+        catch (Exception ex)
+        {
+            status = "read failed (" + ex.GetType().Name + ")";
+            return null;
+        }
     }
 }

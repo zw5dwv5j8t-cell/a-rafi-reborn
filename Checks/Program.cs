@@ -38,4 +38,8 @@ Check(Report.Names([65], [0]) == "invalid name", "missing terminator");
 Check(Report.Names([], [uint.MaxValue]) == "invalid offset", "offset range");
 Check(Report.Names("C:/private\0"u8.ToArray(), [0]) == "unsupported name", "exclude filesystem");
 Check(Report.Bounds([0,0,0],[1,2,3]).Contains("2.0000"), "model dimensions");
+Check(Report.Field("bounds", () => throw new Exception("sensitive")).EndsWith("unavailable (Exception)"), "private failure");
+Check(Report.Hints(null) == "no data", "missing raw data");
+var hints = Report.Hints("head\0j_neck\0n_tail\0j_neck\0j_path/private\0i_unterminated"u8.ToArray());
+Check(hints.EndsWith("candidate bones 2 j_neck n_tail"), "only distinct complete identifiers");
 Console.WriteLine($"{count} checks passed");
