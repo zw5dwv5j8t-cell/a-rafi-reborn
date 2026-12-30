@@ -108,6 +108,7 @@ public sealed partial class Plugin
         if (ImGui.Button("Copy stretch result"))
             ImGui.SetClipboardText($"Rafi stretch {typeof(Plugin).Assembly.GetName().Version} | Penumbra {penumbra} | Scanner copy {scanner.IsCopy}\n"+
                 $"Check: {(stretchCheck.Length==0 ? "Not run" : stretchCheck)}\n"+
+                $"Join: {config.JoinStretch}, emote ID: {stretchEmote?.ToString() ?? "unchecked"}, source: {stretchSource}\n"+
                 $"Last test: {(stretchStatus.Length==0 ? "Not run" : stretchStatus)}\n"+
                 $"Render calls: {renderCalls}, off framework thread: {otherThreads}");
         if (stretchCheck.Length>0) ImGui.TextWrapped(stretchCheck);
@@ -145,11 +146,7 @@ public sealed partial class Plugin
             if (ImGui.Button("Stop stretch")) EndStretch("Stopped manually.");
         }
         else if (ImGui.Button("Test stretch"))
-        {
-            renderCalls=otherThreads=0;
-            try { stretchStatus=BeginStretch(); }
-            catch (Exception ex) { stretch=null; stretchStatus=$"Preparation failed ({ex.GetType().Name})."; }
-        }
+            StartStretch("Manual");
         ImGui.TextWrapped("Local only. Experimental render hook may crash the game. Keep Rafi still. If he gets stuck, restore the Shepherd and resummon.");
     }
 

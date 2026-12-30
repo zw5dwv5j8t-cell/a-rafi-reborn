@@ -1,4 +1,4 @@
-# A Rafi Reborn · Windows trial 0.0.22.0
+# A Rafi Reborn · Windows trial 0.0.23.0
 
 This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. Lightless visibility still needs confirmation.
 
@@ -12,9 +12,11 @@ The trial requests a temporary collection without forcing an existing assignment
 
 The plugin saves its generated model and textures in `ARafiReborn.Generated` inside the configured Penumbra mod folder so Lightless can index them. These files remain available after dismissal for pending transfers. They are reused on subsequent summons. The plugin leaves game files untouched.
 
-## Manual stretch
+## Stretch together
 
-Optional local stretch test. Open /rafi, choose Show Rafi, wait until he stands still, then select Test stretch. This experimental pose change may flicker or crash the game. Playback now runs just before rendering. Check stretch inspects readiness without starting playback. Copy stretch result includes the last test and render counters even after removal. Use Stop stretch to interrupt. After the test, select Copy stretch result to share the outcome. If stuck, restore Gallant Shepherd and resummon. The button plays once for about nine seconds by writing to the minion’s live pose buffer. It adds no automatic triggers or animation files to Lightless.
+Open `/rafi`, select **Show Rafi**, and leave **Join /stretch** enabled (the default). Wait for Rafi to stand still, then use `/stretch`. You can close the window and leave Rafi untargeted. The animation lasts about nine seconds and is local only. Disable **Join /stretch** to keep playback manual.
+
+**Check stretch** checks readiness. **Test stretch** plays the animation manually. If the emote fails, select **Copy stretch result** before trying the manual button so the report keeps the emote result. This experimental render hook may cause flicker or a crash. Use **Stop stretch** to interrupt playback. If Rafi gets stuck, restore Gallant Shepherd and resummon.
 
 ## Local checks
 

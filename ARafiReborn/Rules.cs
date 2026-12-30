@@ -5,6 +5,7 @@ public class Preferences
 {
     public const int DefaultHeight = 58;
     public bool Enabled { get; set; } = true;
+    public bool JoinStretch { get; set; } = true;
     private int height = DefaultHeight;
     public int HeightCm
     {
@@ -15,6 +16,7 @@ public class Preferences
     public void Reset()
     {
         Enabled = true;
+        JoinStretch = true;
         HeightCm = DefaultHeight;
     }
 
@@ -88,4 +90,17 @@ public static class Report
         && path.Length < 160 && !path.Contains("..")
         && (path.EndsWith(".mdl", System.StringComparison.Ordinal) || path.EndsWith(".sklb", System.StringComparison.Ordinal))
         && System.Linq.Enumerable.All(path, c => char.IsAsciiLetterOrDigit(c) || c is '/' or '.' or '_');
+}
+
+internal sealed class StretchTrigger
+{
+    private nint owner;
+    private ushort previous;
+    internal bool Observe(nint player, ushort current, ushort stretchId, bool available)
+    {
+        bool start=player!=0 && owner==player && stretchId!=0 && current==stretchId && previous!=current;
+        owner=player;
+        previous=current;
+        return start && available;
+    }
 }

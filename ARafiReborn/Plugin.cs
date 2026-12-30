@@ -50,6 +50,7 @@ public sealed partial class Plugin : IDalamudPlugin
 
     private void OnFrame(IFramework _)
     {
+        ObserveStretch();
         PrepareRenderFrame();
     }
 
@@ -105,6 +106,15 @@ public sealed partial class Plugin : IDalamudPlugin
                 pi.SavePluginConfig(config);
             }
             ImGui.TextUnformatted("Penumbra: " + penumbra);
+            var join=config.JoinStretch;
+            if (ImGui.Checkbox("Join /stretch",ref join))
+            {
+                config.JoinStretch=join;
+                trigger.Observe(0,0,0,false);
+                stretchEmote=null;
+                pi.SavePluginConfig(config);
+            }
+            if (join && stretchEmote==0) ImGui.TextWrapped("Emote lookup unavailable. Toggle Join /stretch to retry.");
             TrialControls();
             StretchReportControls();
             ImGui.Separator();

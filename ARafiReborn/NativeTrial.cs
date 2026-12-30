@@ -44,6 +44,7 @@ public sealed partial class Plugin
     private void StopTrial(string message)
     {
         renderGate.Cancel();
+        trigger.Observe(0,0,0,false);
         if (stretch!=null) EndStretch("Trial stopped.");
         trialStatus = message;
         if (trial == Guid.Empty) return;
