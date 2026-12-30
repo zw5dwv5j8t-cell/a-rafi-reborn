@@ -16,8 +16,12 @@ public sealed partial class Plugin
     private ushort FindEmote(string command)
     {
         foreach (var row in data.GetExcelSheet<Emote>(ClientLanguage.English))
-            if (row.TextCommand.RowId!=0 && row.TextCommand.Value.Command.ToString()==command)
+        {
+            if (row.TextCommand.RowId==0) continue;
+            var text=row.TextCommand.Value;
+            if (PetRules.MatchesCommand(command,text.Command.ToString(),text.Alias.ToString()))
                 return checked((ushort)row.RowId);
+        }
         return 0;
     }
 

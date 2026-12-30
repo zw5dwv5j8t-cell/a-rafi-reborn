@@ -1,4 +1,4 @@
-# A Rafi Reborn · Windows trial 0.0.27.0
+# A Rafi Reborn · Windows trial 0.0.28.0
 
 This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. A paired Lightless player confirmed the appearance in an earlier build.
 
@@ -14,7 +14,7 @@ The plugin saves its generated model and textures in `ARafiReborn.Generated` ins
 
 ## Pet Rafi
 
-Target your own Rafi while he is standing still and use `/pet`. He turns toward you for a normal pet (75%) or belly rubs (25%). These reactions only appear on your screen. In `/rafi`, use **Test normal pet** or **Test belly rubs** to preview either animation in his current direction. Movement interrupts playback. Use **Stop animation** to end it early.
+Target your own Rafi while he is standing still and use `/pet` or `/stroke`. He turns toward you for a normal pet (75%) or belly rubs (25%). These reactions only appear on your screen. In `/rafi`, use **Test normal pet** or **Test belly rubs** to preview either animation in his current direction. Movement interrupts playback. Use **Stop animation** to end it early.
 
 ## Optional reaction check
 

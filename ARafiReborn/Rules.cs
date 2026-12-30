@@ -135,6 +135,8 @@ internal sealed class SummonGate
 internal enum Reaction { Stretch, Pet, Belly }
 internal static class PetRules
 {
+    internal static bool MatchesCommand(string requested, string primary, string alias) =>
+        requested.Length != 0 && (requested == primary || requested == alias);
     internal static Reaction Pick(int draw) => draw == 0 ? Reaction.Belly : Reaction.Pet;
     internal static bool Targeted(nint active, nint target) => active != 0 && active == target;
 }
