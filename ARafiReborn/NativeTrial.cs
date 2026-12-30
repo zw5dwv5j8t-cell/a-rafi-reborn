@@ -21,7 +21,7 @@ public sealed partial class Plugin
             ?? throw new InvalidDataException();
         using var buffer = new MemoryStream();
         source.CopyTo(buffer);
-        return SyncAssets.Store(root, file, file == "Hound.mdl" ? TrialPaths.ShepherdAppearance(buffer.ToArray()) : buffer.ToArray());
+        return SyncAssets.Store(root, file, file == "Shepherd.mdl" ? TrialPaths.ShepherdAppearance(buffer.ToArray()) : buffer.ToArray());
     }
 
     private bool IsIsolated(IGameObject rat)
@@ -94,7 +94,7 @@ public sealed partial class Plugin
             step = "Penumbra mod directory lookup";
             var root = pi.GetIpcSubscriber<string>("Penumbra.GetModDirectory").InvokeFunc();
             step = "Preparing Rafi in the Penumbra mod folder";
-            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial(root, "Hound.mdl") };
+            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial(root, "Shepherd.mdl") };
             step = "Preparing textures in the Penumbra mod folder";
             foreach (var path in paths)
             {

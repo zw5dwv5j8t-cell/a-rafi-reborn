@@ -32,7 +32,7 @@ public sealed partial class Plugin
     {
         var rat = OwnShepherd();
         if (rat == null) ImGui.TextWrapped("Summon Gallant Shepherd on foot outside combat.");
-        else if (ImGui.Button("Check Gallant Shepherd")) report = Inspect(rat);
+        else if (ImGui.Button("Check Gallant Shepherd")) report = (trialStatus.Length == 0 ? "" : $"Last trial: {trialStatus}\n") + Inspect(rat);
         if (report.Length == 0) return;
         if (ImGui.Button("Copy last check")) ImGui.SetClipboardText(report);
         ImGui.TextWrapped(report);

@@ -22,9 +22,9 @@ static class AnimationChecks
             }
             if(sum!=255) throw new Exception("Invalid canine weights");
         }
-        var hound=asset("Hound.mdl");
+        var hound=asset("Shepherd.mdl");
         check(ModelV6.Describe(hound).Contains("Bones in model order: 29 n_root n_hara j_koshi j_sebo j_ashi_a_l"),
-            "Royal Hound palette");
+            "Gallant Shepherd palette");
         int mesh=BitConverter.ToInt32(hound,16);
         int[] feet=[22,23,25,26];
         float[] lowest=[1,1,1,1];

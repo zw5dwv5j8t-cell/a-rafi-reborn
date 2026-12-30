@@ -13,7 +13,7 @@ void Check(bool ok, string description)
 var p = new Preferences();
 Check(p.Enabled && p.HeightCm == 58, "defaults");
 Check(!p.Matches(13,1,1,13,true) && !p.Matches(549,1,1,549,true),"previous hosts unchanged");
-var sourceModel=Asset("Hound.mdl");
+var sourceModel=Asset("Shepherd.mdl");
 var nativeModel=TrialPaths.ShepherdAppearance(sourceModel);
 var materialOffset=sourceModel.AsSpan().IndexOf("mt_m8007b0001_a.mtrl"u8);
 Check(materialOffset>0 && sourceModel.Length==nativeModel.Length &&
@@ -28,6 +28,9 @@ Check(TrialPaths.Asset(TrialPaths.SkeletonPath)=="" && TrialPaths.Asset(Animatio
 Check(TrialPaths.Asset("chara/monster/m8007/obj/body/b0001/texture/v01_m8007b0001_d.tex")=="","no rat textures");
 var palette=ModelV6.Describe(nativeModel).Split("Bones in model order: 29 ")[1].Split('\n')[0].Trim().Split(' ');
 Check(Skeleton.SupportsRafi(palette) && !Skeleton.SupportsRafi(palette[1..]),"Shepherd palette check");
+var liveShepherd="n_root n_hara j_koshi j_sebo j_ashi_a_l j_ashi_a_r j_kubi j_shippo_a j_ude_a_l j_ude_a_r j_ashi_b_l j_ashi_b_r j_kao j_shippo_b j_ude_b_l j_ude_b_r j_ago j_ashi_c_l j_ashi_c_r j_eye_l j_eye_r j_mimi_l j_mimi_r j_shippo_c j_te_l j_te_r j_ashi_d_l j_ashi_d_r j_shita_a j_shita_b".Split(' ');
+Check(Skeleton.SupportsRafi(liveShepherd) && Array.TrueForAll(palette, name => Array.IndexOf(liveShepherd,name)>=0), "reported Shepherd rig accepts every exported joint");
+Check(!Skeleton.SupportsRafi(Array.FindAll(liveShepherd,name=>name!="j_mimi_l")), "missing Shepherd ear rejected");
 Check(p.Matches(572, 1, 1, 572, true), "own Gallant Shepherd");
 Check(!p.Matches(572, 1, 2, 572, true), "someone else's Gallant Shepherd");
 Check(!p.Matches(572, 0, 0, 572, true), "hidden");
@@ -200,7 +203,7 @@ Check(!TrialPaths.Isolated(Guid.Empty,Guid.Empty,ownerId,[]),"reject empty assig
 var mods = Directory.CreateTempSubdirectory("Rafi mods ");
 try
 {
-    foreach (var name in new[] { "Rafi.mdl", "Hound.mdl", "Coat.tex", "Flat.tex", "Matte.tex" })
+    foreach (var name in new[] { "Rafi.mdl", "Shepherd.mdl", "Coat.tex", "Flat.tex", "Matte.tex" })
     {
         var bytes = Asset(name);
         var path = SyncAssets.Store(mods.FullName, name, bytes);

@@ -62,7 +62,7 @@ public static class Skeleton
         return $"{info}, {links.Count} fixups, {failure}";
     }
 
-    private const string RafiPalette = "n_root n_hara j_koshi j_sebo j_ashi_a_l j_ashi_a_r j_kubi j_shippo_a j_ude_a_l j_ude_a_r j_ashi_b_l j_ashi_b_r j_kao j_shippo_b j_ude_b_l j_ude_b_r j_ashi_c_l j_ashi_c_r j_eye_l j_eye_r j_mimi_a_l j_mimi_a_r j_te_l j_te_r n_ago j_ashi_d_l j_ashi_d_r j_mimi_b_l j_mimi_b_r";
+    private const string RafiPalette = "n_root n_hara j_koshi j_sebo j_ashi_a_l j_ashi_a_r j_kubi j_shippo_a j_ude_a_l j_ude_a_r j_ashi_b_l j_ashi_b_r j_kao j_shippo_b j_ude_b_l j_ude_b_r j_ashi_c_l j_ashi_c_r j_eye_l j_eye_r j_mimi_l j_mimi_r j_te_l j_te_r j_ago j_ashi_d_l j_ashi_d_r j_shippo_c j_shita_a";
     public static bool SupportsRafi(string[] labels)
         => RafiPalette.Split(' ').All(name => labels.Contains(name, StringComparer.Ordinal));
 

@@ -1,4 +1,4 @@
-# A Rafi Reborn · Windows trial 0.0.17.0
+# A Rafi Reborn · Windows trial 0.0.18.0
 
 This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton, animations and nameplate. Skeleton compatibility and visibility for Lightless pairs still need in-game confirmation.
 

@@ -12,7 +12,7 @@ public static class SyncAssets
     {
         if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root) || !Directory.Exists(root))
             throw new DirectoryNotFoundException();
-        if (name is not ("Rafi.mdl" or "Hound.mdl" or "Coat.tex" or "Flat.tex" or "Matte.tex") || bytes.Length == 0)
+        if (name is not ("Rafi.mdl" or "Shepherd.mdl" or "Coat.tex" or "Flat.tex" or "Matte.tex") || bytes.Length == 0)
             throw new InvalidDataException();
         var folder = Directory.CreateDirectory(Path.Combine(root, "ARafiReborn.Generated"));
         if ((folder.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException();
