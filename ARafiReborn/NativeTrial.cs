@@ -14,10 +14,11 @@ public sealed partial class Plugin
     private string trialStatus = "";
     private long nextTrialCheck;
     private bool cleanupPending;
+    private string animationDiagnostic = "";
 
     private string ExtractTrial(string file)
     {
-        var folder = Path.Combine(pi.GetPluginConfigDirectory(), "NativeTrial-0010");
+        var folder = Path.Combine(pi.GetPluginConfigDirectory(), "NativeTrial-0011");
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, file);
         using var source = typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets." + file)
@@ -47,6 +48,7 @@ public sealed partial class Plugin
     private void StopTrial(string message)
     {
         trialStatus = message;
+        animationDiagnostic = "";
         if (trial == Guid.Empty) return;
         cleanupPending = true;
         try
@@ -64,8 +66,35 @@ public sealed partial class Plugin
         }
     }
 
-    private void StartTrial(IGameObject rat)
+    private void AddMotion(Dictionary<string,string> files)
     {
+        static byte[] Embedded(string name)
+        {
+            using var stream = typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets." + name)
+                ?? throw new InvalidDataException("Animation asset missing");
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            return buffer.ToArray();
+        }
+        var sk = data.GetFile(Skeleton.Path)?.Data ?? throw new InvalidDataException("Skeleton unavailable");
+        var newer = sk.Length >= 112 && AnimationFiles.Version(sk.AsSpan(112)) == 14;
+        var result = AnimationFiles.Prepare(sk,
+            data.GetFile(AnimationFiles.Path)?.Data ?? throw new InvalidDataException("Animation package unavailable"),
+            Embedded(newer ? "skel-14.hkx" : "rafi-skel.hkx"), Embedded(newer ? "anim-14.hkx" : "rafi-anim.hkx"));
+        var folder = Path.GetDirectoryName(files[Report.ModelPath])!;
+        string Write(string name, byte[] bytes)
+        {
+            var path = Path.Combine(folder, name);
+            File.WriteAllBytes(path, bytes);
+            return path;
+        }
+        files[AnimationFiles.Path] = Write("Rafi.pap", result.Package);
+        files[Skeleton.Path] = Write("Rafi.sklb", result.Skeleton);
+    }
+
+    private void StartTrial(IGameObject rat, bool animated)
+    {
+        animationDiagnostic = "";
         string step = "resource lookup";
         try
         {
@@ -76,7 +105,19 @@ public sealed partial class Plugin
             if (!paths.Contains(Report.ModelPath) || !paths.Contains(Skeleton.Path))
             { trialStatus = "Expected Tiny Rat resources unavailable."; return; }
             step = "asset preparation";
-            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial("Rafi.mdl") };
+            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial(animated ? "Canine.mdl" : "Rafi.mdl") };
+            if (animated)
+            {
+                step = "animation preparation";
+                try { AddMotion(files); }
+                catch (InvalidDataException ex)
+                {
+                    animationDiagnostic = ex.Message.StartsWith("Unsupported Havok versions.", StringComparison.Ordinal)
+                        ? ex.Message : "Tiny Rat animation data unavailable or incompatible";
+                    trialStatus = animationDiagnostic + ". Animation cancelled. Standing trial available.";
+                    return;
+                }
+            }
             bool coat = false;
             foreach (var path in paths)
             {
@@ -103,7 +144,7 @@ public sealed partial class Plugin
             if (code != 0) { StopTrial($"Model registration failed ({code})."); return; }
             step = "redraw";
             RedrawTrial(rat);
-            trialStatus = coat ? "Model and coat requested. Check coat and highlights." : "Model requested with original texture. Coat path unknown.";
+            trialStatus = animated ? "Animation requested. Check movement, paw height and idle." : coat ? "Model and coat requested. Check coat and highlights." : "Model requested with original texture. Coat path unknown.";
         }
         catch (Exception ex) { StopTrial($"{step} failed ({ex.GetType().Name})."); }
     }
@@ -123,18 +164,25 @@ public sealed partial class Plugin
 
     private void TrialControls()
     {
-        ImGui.TextWrapped("Fixed-size standing pose. Rafi glides without moving his legs. Temporary until dismissal, mounting, combat or plugin unload.");
+        ImGui.TextWrapped("Temporary until dismissal, mounting, combat or plugin unload. Standing Rafi glides. Experimental animation may distort or crash the game.");
         if (trial != Guid.Empty)
         {
             if (ImGui.Button("Remove 3D trial")) StopTrial("Trial removed.");
         }
-        else if (ImGui.Button("Try 3D Rafi"))
+        else
         {
-            var rat = OwnRat();
-            if (rat == null || !rat.IsTargetable || CheckPenumbra() != "Enabled")
-                trialStatus = "Enable Penumbra and Rafi, then summon Tiny Rat on foot outside combat.";
-            else { preview = false; StartTrial(rat); }
+            var standing = ImGui.Button("Try 3D Rafi");
+            var animated = ImGui.Button("Try animated Rafi");
+            if (standing || animated)
+            {
+                var rat = OwnRat();
+                if (rat == null || !rat.IsTargetable || CheckPenumbra() != "Enabled")
+                    trialStatus = "Enable Penumbra and Rafi, then summon Tiny Rat on foot outside combat.";
+                else { preview = false; StartTrial(rat, animated); }
+            }
         }
         if (trialStatus.Length > 0) ImGui.TextWrapped(trialStatus);
+        if (animationDiagnostic.Length > 0 && ImGui.Button("Copy animation check"))
+            ImGui.SetClipboardText(animationDiagnostic);
     }
 }

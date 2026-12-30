@@ -180,4 +180,5 @@ Check(!TrialPaths.Isolated(trialId,trialId,ownerId,[trialId]),"reject other mini
 Check(!TrialPaths.Isolated(trialId,trialId,ownerId,[null]),"reject unresolved minion");
 Check(!TrialPaths.Isolated(trialId,ownerId,ownerId,[]),"reject ignored assignment");
 Check(!TrialPaths.Isolated(Guid.Empty,Guid.Empty,ownerId,[]),"reject empty assignment");
+AnimationChecks.Run(Check,Asset);
 Console.WriteLine($"{count} checks passed");
