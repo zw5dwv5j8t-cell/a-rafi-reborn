@@ -18,15 +18,15 @@ public class Preferences
         HeightCm = DefaultHeight;
     }
 
-    public const uint TinyRat = 13;
+    public const uint GallantShepherd = 572;
     public bool Matches(uint? summoned, nint companion, nint candidate, uint baseId, bool isCompanion)
-        => Enabled && summoned == TinyRat && companion != 0 && candidate == companion
-            && isCompanion && baseId == TinyRat;
+        => Enabled && summoned == GallantShepherd && companion != 0 && candidate == companion
+            && isCompanion && baseId == summoned;
 }
 
 public static class Report
 {
-    public const string ModelPath = "chara/monster/m8007/obj/body/b0001/model/m8007b0001.mdl";
+    public const string ModelPath = "chara/monster/m8522/obj/body/b0001/model/m8522b0001.mdl";
 
     public static string Bounds(float[] min, float[] max)
     {

@@ -12,15 +12,31 @@ void Check(bool ok, string description)
 
 var p = new Preferences();
 Check(p.Enabled && p.HeightCm == 58, "defaults");
-Check(p.Matches(13, 1, 1, 13, true), "own Tiny Rat");
-Check(!p.Matches(13, 1, 2, 13, true), "someone else's Tiny Rat");
-Check(!p.Matches(13, 0, 0, 13, true), "hidden");
-Check(!p.Matches(null, 1, 1, 13, true), "dismissed");
-Check(!p.Matches(12, 1, 1, 13, true), "different summon");
-Check(!p.Matches(13, 1, 1, 12, true), "stale object");
-Check(!p.Matches(13, 1, 1, 13, false), "other object kind");
+Check(!p.Matches(13,1,1,13,true) && !p.Matches(549,1,1,549,true),"previous hosts unchanged");
+var sourceModel=Asset("Hound.mdl");
+var nativeModel=TrialPaths.ShepherdAppearance(sourceModel);
+var materialOffset=sourceModel.AsSpan().IndexOf("mt_m8007b0001_a.mtrl"u8);
+Check(materialOffset>0 && sourceModel.Length==nativeModel.Length &&
+    sourceModel.AsSpan(0,materialOffset).SequenceEqual(nativeModel.AsSpan(0,materialOffset)) &&
+    sourceModel.AsSpan(materialOffset+TrialPaths.Material.Length).SequenceEqual(nativeModel.AsSpan(materialOffset+TrialPaths.Material.Length)),
+    "geometry, skinning, UVs and other model data unchanged");
+Check(Report.ModelPath=="chara/monster/m8522/obj/body/b0001/model/m8522b0001.mdl" &&
+    TrialPaths.Asset("chara/monster/m8522/animation/a0001/bt_common/resident/monster.pap")=="",
+    "Shepherd model only, no resident motion");
+Check(nativeModel.AsSpan().IndexOf("mt_m8522b0001_a.mtrl"u8)>=0 && nativeModel.AsSpan().IndexOf("mt_m8007"u8)<0,"native material");
+Check(TrialPaths.Asset(TrialPaths.SkeletonPath)=="" && TrialPaths.Asset(AnimationFiles.HoundMotion)=="","no motion overrides");
+Check(TrialPaths.Asset("chara/monster/m8007/obj/body/b0001/texture/v01_m8007b0001_d.tex")=="","no rat textures");
+var palette=ModelV6.Describe(nativeModel).Split("Bones in model order: 29 ")[1].Split('\n')[0].Trim().Split(' ');
+Check(Skeleton.SupportsRafi(palette) && !Skeleton.SupportsRafi(palette[1..]),"Shepherd palette check");
+Check(p.Matches(572, 1, 1, 572, true), "own Gallant Shepherd");
+Check(!p.Matches(572, 1, 2, 572, true), "someone else's Gallant Shepherd");
+Check(!p.Matches(572, 0, 0, 572, true), "hidden");
+Check(!p.Matches(null, 1, 1, 572, true), "dismissed");
+Check(!p.Matches(12, 1, 1, 572, true), "different summon");
+Check(!p.Matches(572, 1, 1, 12, true), "stale object");
+Check(!p.Matches(572, 1, 1, 572, false), "other object kind");
 p.Enabled = false;
-Check(!p.Matches(13, 1, 1, 13, true), "disabled");
+Check(!p.Matches(572, 1, 1, 572, true), "disabled");
 p.HeightCm = 71;
 var restored = JsonConvert.DeserializeObject<Preferences>(JsonConvert.SerializeObject(p));
 Check(!restored.Enabled && restored.HeightCm == 71, "round trip");
@@ -132,13 +148,13 @@ foreach (int width in new[]{4,8})
     Check(Skeleton.Describe(file).Contains("invalid fixups"),"unsafe offset");
 }
 Check(Skeleton.Describe(null).Contains("missing"),"missing skeleton");
-const string prefix = "chara/monster/m8007/obj/body/b0001/texture/";
-Check(TrialPaths.Asset(prefix+"v01_m8007b0001_d.tex")=="Coat.tex","coat path");
-Check(TrialPaths.Asset(prefix+"m8007b0001_n.tex")=="Flat.tex","normal path");
-Check(TrialPaths.Asset(prefix+"v01_m8007b0001_s.tex")=="Matte.tex","specular path");
-Check(TrialPaths.Asset(prefix+"m8007b0001_spec.tex")=="Matte.tex","specular alias");
-Check(TrialPaths.Asset("chara/common/m8007b0001_s.tex")=="","leave shared specular alone");
-foreach (var bad in new[]{"C:/private/m8007b0001_d.tex","chara/common/m8007b0001_d.tex",prefix+"../m8007b0001_d.tex",prefix+"m8007b0001_mask.tex",prefix+"m8008b0001_d.tex"})
+const string prefix = "chara/monster/m8522/obj/body/b0001/texture/";
+Check(TrialPaths.Asset(prefix+"v01_m8522b0001_d.tex")=="Coat.tex","coat path");
+Check(TrialPaths.Asset(prefix+"m8522b0001_n.tex")=="Flat.tex","normal path");
+Check(TrialPaths.Asset(prefix+"v01_m8522b0001_s.tex")=="Matte.tex","specular path");
+Check(TrialPaths.Asset(prefix+"m8522b0001_spec.tex")=="Matte.tex","specular alias");
+Check(TrialPaths.Asset("chara/common/m8522b0001_s.tex")=="","leave shared specular alone");
+foreach (var bad in new[]{"C:/private/m8522b0001_d.tex","chara/common/m8522b0001_d.tex",prefix+"../m8522b0001_d.tex",prefix+"m8522b0001_mask.tex",prefix+"m8008b0001_d.tex"})
     Check(TrialPaths.Asset(bad)=="","reject unrelated texture");
 byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(AppContext.BaseDirectory,"Assets",file));
 var mdl=Asset("Rafi.mdl");
@@ -176,10 +192,6 @@ foreach(var file in new[]{"Coat.tex","Flat.tex","Matte.tex"})
 var trialId=Guid.NewGuid();
 var ownerId=Guid.NewGuid();
 Check(TrialPaths.Isolated(trialId,trialId,ownerId,[]),"dedicated collection");
-Check(TrialPaths.MotionKind(@"chara\hound","rat","chara/hound")=="hound","Windows separators");
-Check(TrialPaths.MotionKind("|id|HOUND","rat","hound")=="prefixed hound","prefixed swap");
-Check(TrialPaths.MotionKind(@"C:\private\hound","rat","hound")=="local","private path redacted");
-Check(TrialPaths.MotionKind("not/hound","rat","hound")=="other","reject suffix match");
 Check(!TrialPaths.Isolated(trialId,trialId,trialId,[]),"reject owner sharing");
 Check(!TrialPaths.Isolated(trialId,trialId,ownerId,[trialId]),"reject other minion sharing");
 Check(!TrialPaths.Isolated(trialId,trialId,ownerId,[null]),"reject unresolved minion");

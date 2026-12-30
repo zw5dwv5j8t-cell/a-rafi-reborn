@@ -3,20 +3,20 @@
     "Author": "Hani",
     "Name": "A Rafi Reborn",
     "InternalName": "ARafiReborn",
-    "Description": "Summon Tiny Rat and open /rafi to show Rafi with Royal Hound motion through Penumbra.",
-    "Punchline": "Turn your own Tiny Rat into Rafi.",
+    "Description": "Summon Gallant Shepherd and open /rafi to show Rafi with its native motion through Penumbra.",
+    "Punchline": "Turn your own Gallant Shepherd into Rafi.",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.16.0",
+    "TestingAssemblyVersion": "0.0.17.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798654076",
-    "TestingChangelog": "Try Show standing Rafi if Lightless friends see a twisted dog. This pose glides for everyone. Choose Restore Tiny Rat before switching back to Show Rafi for Royal Hound walking.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.16.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.16.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.16.0/ARafiReborn.zip"
+    "LastUpdate": "1798667267",
+    "TestingChangelog": "Gallant Shepherd only. Summon it, open /rafi and choose Show Rafi. Keeps the original animations and nameplate. Ask a Lightless friend to check idle and walking. If blocked, open Diagnostics and copy the check. Restore Gallant Shepherd to revert.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.17.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.17.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.17.0/ARafiReborn.zip"
   }
 ]

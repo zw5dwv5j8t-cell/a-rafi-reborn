@@ -10,12 +10,10 @@ namespace ARafiReborn;
 public sealed partial class Plugin
 {
     private Guid trial;
-    private nint trialRat;
+    private nint trialCompanion;
     private string trialStatus = "";
     private long nextTrialCheck;
     private bool cleanupPending;
-    private bool standingOnly;
-    private string animationDiagnostic = "";
 
     private static string ExtractTrial(string root, string file)
     {
@@ -23,7 +21,7 @@ public sealed partial class Plugin
             ?? throw new InvalidDataException();
         using var buffer = new MemoryStream();
         source.CopyTo(buffer);
-        return SyncAssets.Store(root, file, buffer.ToArray());
+        return SyncAssets.Store(root, file, file == "Hound.mdl" ? TrialPaths.ShepherdAppearance(buffer.ToArray()) : buffer.ToArray());
     }
 
     private bool IsIsolated(IGameObject rat)
@@ -34,9 +32,9 @@ public sealed partial class Plugin
             var match = lookup.InvokeFunc(obj.ObjectIndex);
             return match.Valid ? match.Collection.Id : null;
         }
-        var others = objects.Where(other => other.Address != trialRat &&
+        var others = objects.Where(other => other.Address != trialCompanion &&
             other.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.Companion &&
-            other.BaseId == Preferences.TinyRat && other.IsValid()).Select(Effective);
+            other.BaseId == Preferences.GallantShepherd && other.IsValid()).Select(Effective);
         return TrialPaths.Isolated(trial, Effective(rat), Effective(objects.LocalPlayer!), others);
     }
 
@@ -46,7 +44,6 @@ public sealed partial class Plugin
     private void StopTrial(string message)
     {
         trialStatus = message;
-        animationDiagnostic = "";
         if (trial == Guid.Empty) return;
         cleanupPending = true;
         try
@@ -55,53 +52,49 @@ public sealed partial class Plugin
             if (code is not (0 or 1 or 2)) throw new InvalidOperationException();
             trial = Guid.Empty;
             cleanupPending = false;
-            if (OwnRat() is { } rat && rat.Address == trialRat) RedrawTrial(rat);
+            if (OwnShepherd() is { } rat && rat.Address == trialCompanion) RedrawTrial(rat);
         }
         catch (Exception)
         {
             trialStatus = cleanupPending ? "Cleanup pending. Enable Penumbra and retry removal, or restart the game."
-                : "Rafi removed. Dismiss and resummon Tiny Rat to refresh.";
+                : "Rafi removed. Dismiss and resummon your minion to refresh.";
         }
     }
 
-    private void AddHoundMotion(Dictionary<string,string> files)
+    private void StartTrial(IGameObject rat)
     {
-        byte[] Read(string path) => data.GetFile(path)?.Data ?? throw new InvalidDataException("Missing minion resource");
-        AnimationFiles.ValidateHoundSwap(Read(Skeleton.Path), Read(AnimationFiles.Path),
-            Read(AnimationFiles.HoundSkeleton), Read(AnimationFiles.HoundMotion));
-        files[AnimationFiles.Path] = AnimationFiles.HoundMotion;
-        files[Skeleton.Path] = AnimationFiles.HoundSkeleton;
-    }
-
-    private void StartTrial(IGameObject rat, bool standing = false)
-    {
-        animationDiagnostic = "";
+        report = "";
         string step = "resource lookup";
         try
         {
+            if (rat.BaseId != Preferences.GallantShepherd) return;
             var tree = pi.GetIpcSubscriber<ushort[], Dictionary<string,HashSet<string>>?[]>(
                 "Penumbra.GetGameObjectResourcePaths.V5").InvokeFunc(new ushort[]{rat.ObjectIndex}).Single();
-            if (tree == null) { trialStatus = "Wait for Tiny Rat to load."; return; }
+            if (tree == null) { trialStatus = "Wait for the minion to load."; return; }
             var paths = tree.Keys.Concat(tree.Values.SelectMany(x=>x)).ToHashSet(StringComparer.Ordinal);
-            if (!paths.Contains(Report.ModelPath) || !paths.Contains(Skeleton.Path))
-            { trialStatus = "Expected Tiny Rat resources unavailable."; return; }
+            if (!paths.Contains(Report.ModelPath) || !paths.Contains(TrialPaths.SkeletonPath))
+            { trialStatus = "Expected minion resources unavailable."; return; }
             if (!paths.Any(path => TrialPaths.Asset(path) == "Coat.tex"))
             {
-                trialStatus = "Tiny Rat’s coat is unavailable. Wait for it to load and try again.";
+                trialStatus = "The minion’s coat is unavailable. Wait for it to load and try again.";
+                return;
+            }
+            step = "Shepherd compatibility check";
+            var rig = LoadedSkeleton.Describe(rat.Address, out var compatible);
+            var material = paths.Any(p => p.StartsWith("chara/monster/m8522/obj/body/b0001/material/", StringComparison.Ordinal)
+                && p.EndsWith("/" + TrialPaths.Material, StringComparison.Ordinal));
+            if (!compatible || !material)
+            {
+                report = "Gallant Shepherd m8522 | compatible joints: " + compatible +
+                    " | expected material: " + material +
+                    "\n" + rig + Report.Field("Model", () => ModelV6.Describe(data.GetFile(Report.ModelPath)?.Data));
+                trialStatus = "Could not verify the Shepherd model. No changes applied. Open Diagnostics to copy the check.";
                 return;
             }
             step = "Penumbra mod directory lookup";
             var root = pi.GetIpcSubscriber<string>("Penumbra.GetModDirectory").InvokeFunc();
             step = "Preparing Rafi in the Penumbra mod folder";
-            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial(root, standing ? "Rafi.mdl" : "Hound.mdl") };
-            step = "animation preparation";
-            try { if (!standing) AddHoundMotion(files); }
-            catch (InvalidDataException)
-            {
-                animationDiagnostic = "Royal Hound or Tiny Rat resources missing or incompatible.";
-                trialStatus = animationDiagnostic;
-                return;
-            }
+            var files = new Dictionary<string,string> { [Report.ModelPath] = ExtractTrial(root, "Hound.mdl") };
             step = "Preparing textures in the Penumbra mod folder";
             foreach (var path in paths)
             {
@@ -113,15 +106,14 @@ public sealed partial class Plugin
             var created = pi.GetIpcSubscriber<string,string,(int Code,Guid Id)>("Penumbra.CreateTemporaryCollection.V6")
                 .InvokeFunc("ARafiReborn","Rafi native trial");
             if (created.Code != 0 || created.Id == Guid.Empty) { trialStatus = $"Collection error {created.Code}."; return; }
-            standingOnly = standing;
             trial = created.Id;
-            trialRat = rat.Address;
+            trialCompanion = rat.Address;
             step = "minion assignment";
             var code = pi.GetIpcSubscriber<Guid,int,bool,int>("Penumbra.AssignTemporaryCollection.V5")
                 .InvokeFunc(trial,rat.ObjectIndex,false);
             if (code != 0) { StopTrial($"Assignment refused ({code}). Existing assignments kept."); return; }
             step = "collection isolation";
-            if (OwnRat()?.Address != trialRat || !IsIsolated(rat)) { StopTrial("Could not isolate Tiny Rat. Rafi was not applied."); return; }
+            if (OwnShepherd()?.Address != trialCompanion || rat.BaseId != Preferences.GallantShepherd || !IsIsolated(rat)) { StopTrial("Could not isolate the minion. Rafi was not applied."); return; }
             step = "temporary model";
             code = pi.GetIpcSubscriber<string,Guid,Dictionary<string,string>,string,int,int>("Penumbra.AddTemporaryMod.V5")
                 .InvokeFunc("ARafiReborn",trial,files,"",10000);
@@ -139,8 +131,8 @@ public sealed partial class Plugin
         nextTrialCheck = Environment.TickCount64 + 1000;
         try
         {
-            var rat = OwnRat();
-            if (cleanupPending || rat == null || rat.Address != trialRat || CheckPenumbra() != "Enabled" || !IsIsolated(rat))
+            var rat = OwnShepherd();
+            if (cleanupPending || rat == null || rat.Address != trialCompanion || rat.BaseId != Preferences.GallantShepherd || CheckPenumbra() != "Enabled" || !IsIsolated(rat))
                 StopTrial("Rafi is no longer active.");
         }
         catch (Exception) { StopTrial("Rafi was interrupted."); }
@@ -150,24 +142,16 @@ public sealed partial class Plugin
     {
         if (trial != Guid.Empty)
         {
-            if (standingOnly) ImGui.TextWrapped("Standing pose for Lightless. Rafi glides while moving.");
-            ImGui.TextWrapped("Rafi is active until dismissal, mounting, combat or plugin unload.");
-            if (ImGui.Button("Restore Tiny Rat")) StopTrial("Rafi removed.");
+            ImGui.TextWrapped("Rafi is active. Gallant Shepherd keeps its normal movements.");
+            if (ImGui.Button("Restore Gallant Shepherd")) StopTrial("Rafi removed.");
         }
         else if (config.Enabled)
         {
-            var rat = OwnRat();
+            var rat = OwnShepherd();
             if (rat == null || !rat.IsTargetable || penumbra != "Enabled")
-                ImGui.TextWrapped("Enable Penumbra and summon Tiny Rat on foot outside combat.");
-            else
-            {
-                if (ImGui.Button("Show Rafi")) StartTrial(rat);
-                else if (ImGui.Button("Show standing Rafi")) StartTrial(rat, true);
-                ImGui.TextWrapped("If friends see a twisted Rafi, try the standing pose. It disables walking for everyone, including you.");
-            }
+                ImGui.TextWrapped("Enable Penumbra and summon Gallant Shepherd on foot outside combat.");
+            else if (ImGui.Button("Show Rafi")) StartTrial(rat);
         }
         if (trialStatus.Length > 0) ImGui.TextWrapped(trialStatus);
-        if (animationDiagnostic.Length > 0 && ImGui.Button("Copy animation check"))
-            ImGui.SetClipboardText(animationDiagnostic);
     }
 }

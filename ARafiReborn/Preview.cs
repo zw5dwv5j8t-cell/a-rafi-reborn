@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Enums;
@@ -16,11 +15,11 @@ public sealed partial class Plugin
     private readonly ICondition conditions;
     private string report = "";
 
-    private unsafe IGameObject? OwnRat()
+    private unsafe IGameObject? OwnShepherd()
     {
         var player = objects.LocalPlayer;
         if (!config.Enabled || player == null || !player.IsValid() || player.Address == 0 ||
-            player.CurrentMinion?.RowId != Preferences.TinyRat || conditions[ConditionFlag.Mounted] ||
+            player.CurrentMinion?.RowId != Preferences.GallantShepherd || conditions[ConditionFlag.Mounted] ||
             conditions[ConditionFlag.InCombat]) return null;
         var address = (nint)((NativeCharacter*)player.Address)->CompanionData.CompanionObject;
         if (address == 0) return null;
@@ -29,51 +28,11 @@ public sealed partial class Plugin
             rat.Address, rat.BaseId, rat.ObjectKind == ObjectKind.Companion) ? rat : null;
     }
 
-    private string MotionCheck(IGameObject rat)
-    {
-        var result = "Rafi motion check " + typeof(Plugin).Assembly.GetName().Version;
-        try
-        {
-            var actor = pi.GetIpcSubscriber<string,int,string>("Penumbra.ResolveGameObjectPath");
-            var player = pi.GetIpcSubscriber<string,string>("Penumbra.ResolvePlayerPath");
-            var tree = pi.GetIpcSubscriber<ushort[], Dictionary<string,HashSet<string>>?[]>(
-                "Penumbra.GetGameObjectResourcePaths.V5").InvokeFunc([rat.ObjectIndex])[0];
-            string Describe(string path, string target)
-            {
-                string Kind(string value) => TrialPaths.MotionKind(value,path,target);
-                var listed = tree == null ? "unavailable" : string.Join(", ",tree
-                    .Where(pair=>pair.Value.Any(source=>source.Equals(path,StringComparison.OrdinalIgnoreCase)))
-                    .Select(pair=>Kind(pair.Key)).Distinct().DefaultIfEmpty("absent"));
-                return $"minion {Kind(actor.InvokeFunc(path,rat.ObjectIndex))}, player {Kind(player.InvokeFunc(path))}, swap listed {listed}";
-            }
-            result += "\nSkeleton: " + Describe(Skeleton.Path,AnimationFiles.HoundSkeleton);
-            result += "\nMotion: " + Describe(AnimationFiles.Path,AnimationFiles.HoundMotion);
-        }
-        catch (Exception) { result += "\nPenumbra comparison unavailable."; }
-        try
-        {
-            var sk = data.GetFile(AnimationFiles.HoundSkeleton)?.Data;
-            var pap = data.GetFile(AnimationFiles.HoundMotion)?.Data;
-            using var stream = typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets.HoundStretch.bin");
-            if (stream == null || sk == null || pap == null) return result + "\nMissing stretch input.";
-            var poses = new byte[223*29*48];
-            stream.ReadExactly(poses);
-            var candidate = AnimationFiles.StretchProbe(sk,pap,poses);
-            result += $"\nStretch dry run passed ({candidate.Length} bytes). Walk and idle preserved. No playback.";
-        }
-        catch (System.IO.InvalidDataException ex) { result += "\nStretch dry run stopped: " + ex.Message; }
-        catch (Exception ex) { result += "\nStretch check unavailable: " + ex.GetType().Name; }
-        return result;
-    }
-
     private void DiagnosticControls()
     {
-        var rat = OwnRat();
-        if (rat == null) ImGui.TextWrapped("Enable Rafi and summon Tiny Rat on foot outside combat.");
-        if (trial != Guid.Empty && !standingOnly && rat != null && rat.Address == trialRat && ImGui.Button("Check Rafi motion"))
-            report = MotionCheck(rat);
-        if (ImGui.Button("Check Tiny Rat"))
-            report = rat == null ? "Own Tiny Rat unavailable." : Inspect(rat);
+        var rat = OwnShepherd();
+        if (rat == null) ImGui.TextWrapped("Summon Gallant Shepherd on foot outside combat.");
+        else if (ImGui.Button("Check Gallant Shepherd")) report = Inspect(rat);
         if (report.Length == 0) return;
         if (ImGui.Button("Copy last check")) ImGui.SetClipboardText(report);
         ImGui.TextWrapped(report);
@@ -81,7 +40,7 @@ public sealed partial class Plugin
 
     private string Inspect(IGameObject rat)
     {
-        var result = $"Rafi {typeof(Plugin).Assembly.GetName().Version} | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
+        var result = $"Rafi {typeof(Plugin).Assembly.GetName().Version} | Own Gallant Shepherd matched | Penumbra " + CheckPenumbra();
         try
         {
             var lookup = pi.GetIpcSubscriber<int, (bool Valid, bool Individual, (Guid Id, string Name) Collection)>("Penumbra.GetCollectionForObject.V5");
@@ -93,13 +52,13 @@ public sealed partial class Plugin
             foreach (var other in objects)
             {
                 if (other.Address == rat.Address || other.ObjectKind != ObjectKind.Companion ||
-                    other.BaseId != Preferences.TinyRat || !other.IsValid()) continue;
+                    other.BaseId != Preferences.GallantShepherd || !other.IsValid()) continue;
                 var match = lookup.InvokeFunc(other.ObjectIndex);
                 if (!own.Valid || !match.Valid) continue;
                 if (own.Collection.Id == match.Collection.Id) shared++;
                 else distinct++;
             }
-            result += $"\nOther Tiny Rats compared: {shared} shared, {distinct} different.";
+            result += $"\nOther Gallant Shepherds compared: {shared} shared, {distinct} different.";
         }
         catch (Exception) { result += "\nCollection check unavailable."; }
         try
@@ -118,11 +77,9 @@ public sealed partial class Plugin
         }
         catch (Exception) { result += "\nResource check unavailable."; }
         var loaded = Report.Field("Loaded reference skeleton", () =>
-            OwnRat() is { } current && current.Address == rat.Address && current.IsTargetable
-                ? LoadedSkeleton.Describe(current.Address) : "summon Tiny Rat and wait for it to appear");
+            OwnShepherd() is { } current && current.Address == rat.Address && current.IsTargetable
+                ? LoadedSkeleton.Describe(current.Address, out _) : "summon Gallant Shepherd and wait for it to appear");
         result += loaded;
-        if (!loaded.Contains("local rest pose"))
-            result += Report.Field("Base skeleton", () => Skeleton.Describe(data.GetFile(Skeleton.Path)?.Data));
         return result + Report.Field("Base model", () =>
         {
             var bytes = data.GetFile(Report.ModelPath)?.Data;

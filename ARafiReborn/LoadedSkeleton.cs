@@ -31,8 +31,9 @@ internal static unsafe class LoadedSkeleton
             Copy((nint)skeleton.SkeletonResourceHandles, out resource) && resource >= 65536;
     }
 
-    public static string Describe(nint rat)
+    public static string Describe(nint rat, out bool compatible)
     {
+        compatible = false;
         if (!Find(rat, out var address) || !Copy(address, out SkeletonResourceHandle handle) ||
             !Copy((nint)handle.HavokSkeleton, out hkaSkeleton rig)) return "base rig unavailable";
         int n = rig.Bones.Length;
@@ -56,6 +57,8 @@ internal static unsafe class LoadedSkeleton
         if (!Find(rat, out var current) || current != address ||
             !Copy(current, out SkeletonResourceHandle check) || check.HavokSkeleton != handle.HavokSkeleton)
             return "rig changed, retry";
-        return Skeleton.Reference(names, parents, pose);
+        var result = Skeleton.Reference(names, parents, pose, true);
+        compatible = result.Contains("local rest pose") && Skeleton.SupportsRafi(names);
+        return result;
     }
 }
