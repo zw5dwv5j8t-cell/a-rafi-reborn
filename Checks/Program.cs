@@ -42,4 +42,36 @@ Check(Report.Field("bounds", () => throw new Exception("sensitive")).EndsWith("u
 Check(Report.Hints(null) == "no data", "missing raw data");
 var hints = Report.Hints("head\0j_neck\0n_tail\0j_neck\0j_path/private\0i_unterminated"u8.ToArray());
 Check(hints.EndsWith("candidate bones 2 j_neck n_tail"), "only distinct complete identifiers");
+
+// A synthetic one-mesh v6 file with a variable-length bone table and two bones.
+var fixture = new byte[68 + 136 + 8 + 24 + 56 + 180 + 36 + 12 + 8 + 8 + 192];
+void U32(int at, int value) => BitConverter.GetBytes(value).CopyTo(fixture, at);
+U32(0, 0x01000006);
+U32(4, 136);
+U32(8, fixture.Length - 204);
+U32(12, 0x10001);
+U32(204, 3);
+U32(208, 24);
+"/a.mtrl\0j_tail\0j_head\0"u8.CopyTo(fixture.AsSpan(212));
+int header = 236;
+U32(header + 4, 1);
+U32(header + 8, 1 << 16);
+U32(header + 12, 0x10002);
+U32(header + 44, 2);
+int names = header + 56 + 180 + 36;
+U32(names + 4, 15);
+U32(names + 8, 8);
+U32(names + 12, 0x20001);
+U32(names + 16, 0x10000);
+fixture[names + 24] = 3;
+U32(names + 28 + 32 + 20, BitConverter.SingleToInt32Bits(0.58f));
+var report = ModelV6.Describe(fixture);
+Check(report.Contains("Materials: 1 a.mtrl") && report.Contains("2 j_head j_tail"), "indexed names in model order");
+Check(report.Contains("0.5800") && report.Contains("Bone 1 XYZ"), "v6 variable bone table bounds");
+Check(ModelV6.Describe(fixture[..^1]).Contains("Incomplete"), "truncated runtime");
+U32(names + 20, -1);
+Check(ModelV6.Describe(fixture).Contains("Incomplete at bone tables"), "invalid map length");
+U32(names + 4, 9);
+Check(ModelV6.Describe(fixture).Contains("Incomplete at name offsets"), "reject interior string offset");
+Check(ModelV6.Describe(null) == "Unsupported header", "missing model");
 Console.WriteLine($"{count} checks passed");

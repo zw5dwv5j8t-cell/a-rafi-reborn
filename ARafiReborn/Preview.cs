@@ -55,13 +55,13 @@ public sealed partial class Plugin
         if (ImGui.Button("Check Tiny Rat"))
             report = rat == null ? "Own Tiny Rat unavailable." : Inspect(rat);
         if (report.Length == 0) return;
-        ImGui.TextWrapped(report);
         if (ImGui.Button("Copy last check")) ImGui.SetClipboardText(report);
+        ImGui.TextWrapped(report);
     }
 
     private string Inspect(IGameObject rat)
     {
-        var result = "Rafi 0.0.4.0 | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
+        var result = "Rafi 0.0.5.0 | Own Tiny Rat matched | Penumbra " + CheckPenumbra();
         try
         {
             var lookup = pi.GetIpcSubscriber<int, (bool Valid, bool Individual, (Guid Id, string Name) Collection)>("Penumbra.GetCollectionForObject.V5");
@@ -97,31 +97,14 @@ public sealed partial class Plugin
             result += paths.Count == 0 ? "\nNo monster model or skeleton paths found." : "\n" + string.Join("\n", paths);
         }
         catch (Exception) { result += "\nResource check unavailable."; }
-        var model = ReadBaseModel(out var status);
-        result += "\nBase model: " + status;
-        if (model != null)
+        return result + Report.Field("Base model", () =>
         {
-            result += Report.Field("XYZ bounds", () => Report.Bounds(model.ModelBoundingBoxes.Min, model.ModelBoundingBoxes.Max));
-            result += Report.Field("Bones", () => Report.Names(model.Strings, model.BoneNameOffsets));
-            result += Report.Field("Materials", () => Report.Names(model.Strings, model.MaterialNameOffsets));
-        }
-        if (model == null || model.BoneNameOffsets is not { Length: > 0 } || model.ModelBoundingBoxes.Min == null)
-            result += Report.Field("Raw model hints", () => Report.Hints(data.GetFile(Report.ModelPath)?.Data));
-        return result;
-    }
-
-    private Lumina.Data.Files.MdlFile? ReadBaseModel(out string status)
-    {
-        try
-        {
-            var model = data.GetFile<Lumina.Data.Files.MdlFile>(Report.ModelPath);
-            status = model == null ? "missing" : "loaded";
-            return model;
-        }
-        catch (Exception ex)
-        {
-            status = "read failed (" + ex.GetType().Name + ")";
-            return null;
-        }
+            var bytes = data.GetFile(Report.ModelPath)?.Data;
+            var metadata = ModelV6.Describe(bytes);
+            if (!metadata.Contains("Bones in model order: ") || metadata.Contains("Incomplete at ") ||
+                metadata.Contains("invalid name") || metadata.Contains("unsupported name"))
+                metadata += "\nRaw model hints: " + Report.Hints(bytes);
+            return metadata;
+        });
     }
 }
