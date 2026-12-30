@@ -22,6 +22,26 @@ static class AnimationChecks
             }
             if(sum!=255) throw new Exception("Invalid canine weights");
         }
+        var hound=asset("Hound.mdl");
+        check(ModelV6.Describe(hound).Contains("Bones in model order: 29 n_root n_hara j_koshi j_sebo j_ashi_a_l"),
+            "Royal Hound palette");
+        int mesh=BitConverter.ToInt32(hound,16);
+        int[] feet=[22,23,25,26];
+        float[] lowest=[1,1,1,1];
+        for(int i=0;i<9431;i++)
+        {
+            int pos=mesh+i*20, sum=0;
+            for(int j=0;j<4;j++)
+            {
+                int weight=hound[pos+12+j], bone=hound[pos+16+j];
+                if(bone>=29) throw new Exception("Invalid hound index");
+                sum+=weight;
+                int foot=Array.IndexOf(feet,bone);
+                if(foot>=0 && weight>127) lowest[foot]=Math.Min(lowest[foot],BitConverter.ToSingle(hound,pos+4));
+            }
+            if(sum!=255) throw new Exception("Invalid hound weights");
+        }
+        foreach(float y in lowest) check(Math.Abs(y)<0.001f,"hound paw within 1 mm of floor");
         foreach(var v in new[]{10,12,14})
         {
             var rig=asset(v==12?"rafi-skel.hkx":$"skel-{v}.hkx");
@@ -51,6 +71,29 @@ static class AnimationChecks
             }
             anim.AsSpan(0,32).CopyTo(pap.AsSpan(146));
             pap.AsSpan(14224).Fill(99);
+            if(v==10)
+            {
+                var hs=new byte[512];
+                sk.AsSpan(0,112).CopyTo(hs);
+                Write(hs,12,128);
+                rig.AsSpan(0,32).CopyTo(hs.AsSpan(128));
+                var hp=new byte[26900];
+                pap.AsSpan(0,178).CopyTo(hp);
+                Write(hp,8,3+(8504<<16)); Write(hp,22,26720);
+                Encoding.ASCII.GetBytes("cbbm_02f_lp0").CopyTo(hp,26);
+                AnimationFiles.ValidateHoundSwap(sk,pap,hs,hp);
+                check(hp[28]=='b' && pap[28]=='n',"preserve distinct movement identifiers");
+                void BadSwap(byte[] bone,byte[] motion)
+                {
+                    try { AnimationFiles.ValidateHoundSwap(sk,pap,bone,motion); }
+                    catch(InvalidDataException){check(true,"invalid hound swap refused");return;}
+                    throw new Exception("Invalid hound swap accepted");
+                }
+                BadSwap(sk,hp); BadSwap(hs,pap); BadSwap(hs[..135],hp); BadSwap(hs,hp[..26720]);
+                foreach(int offset in new[]{10,22,28,60,66,106,146,155}){
+                    hp[offset]^=1;BadSwap(hs,hp);hp[offset]^=1;
+                }
+            }
             var (s,a)=AnimationFiles.Prepare(sk,pap,rig,anim);
             int t=BitConverter.ToInt32(a,22);
             check(s.AsSpan(0,112).SequenceEqual(sk.AsSpan(0,112)) && s.AsSpan(112).SequenceEqual(rig),"local skeleton header");

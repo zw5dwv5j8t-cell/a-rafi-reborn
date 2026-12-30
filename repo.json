@@ -8,15 +8,15 @@
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.12.0",
+    "TestingAssemblyVersion": "0.0.13.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798649630",
-    "TestingChangelog": "Adds support for the older Havok format reported by Tiny Rat. Use /rafi > Try animated Rafi. Experimental and may crash. Choose Remove 3D trial to revert, or Copy animation check if blocked.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.12.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.12.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.12.0/ARafiReborn.zip"
+    "LastUpdate": "1798652709",
+    "TestingChangelog": "Restores the spots on Rafi’s front paws in all 3D trials. Summon Tiny Rat and open /rafi > Try Royal Hound motion for a smaller experimental Rafi. Walking may fail and the game may crash. Choose Remove 3D trial to revert.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.13.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.13.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.13.0/ARafiReborn.zip"
   }
 ]
