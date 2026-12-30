@@ -47,30 +47,45 @@ public static class Skeleton
             int n=I(start+key+width);
             if (n is <14 or >256 || I(start+key+stride+width)!=n || I(start+key+2*stride+width)!=n ||
                 parents>size-2*n || bones>size-2*width*n || pose>size-48*n) continue;
-            var names=new HashSet<string>(StringComparer.Ordinal);
-            var rows=new StringBuilder();
-            int roots=0;
-            failure="invalid joint table";
+            var labels = new string[n];
             for (int j=0;j<n;j++)
             {
                 if (!links.TryGetValue(bones+2*width*j,out int name)) break;
                 int length=file.AsSpan(start+name,Math.Min(65,size-name)).IndexOf((byte)0);
                 if (length<1) break;
-                string label=Encoding.ASCII.GetString(file,start+name,length);
-                if (!label.All(c=>char.IsAsciiLetterOrDigit(c) || c is '_' or '-') || !names.Add(label)) break;
-                int parent=BitConverter.ToInt16(file,start+parents+2*j);
-                if (parent < -1 || parent >= j) break;
-                if (parent==-1) roots++;
-                int at=start+pose+48*j;
-                float F(int k)=>BitConverter.ToSingle(file,at+4*k);
-                float norm=F(4)*F(4)+F(5)*F(5)+F(6)*F(6)+F(7)*F(7);
-                if (!(Math.Abs(norm-1)<0.01f) || !new[]{0,1,2,4,5,6,7,8,9,10}.All(k=>float.IsFinite(F(k))) ||
-                    F(8)==0 || F(9)==0 || F(10)==0) { failure="invalid reference transform"; break; }
-                rows.Append(FormattableString.Invariant($"\n{j} {parent} {label} {F(0):R} {F(1):R} {F(2):R} {F(4):R} {F(5):R} {F(6):R} {F(7):R} {F(8):R} {F(9):R} {F(10):R}"));
-                if (j==n-1 && roots==1 && ModelBones.Split(' ').All(names.Contains))
-                    return $"{info}, {n} joints, local rest pose (index parent name Txyz Qxyzw Sxyz)" + rows;
+                labels[j]=Encoding.ASCII.GetString(file,start+name,length);
             }
+            if (labels[n-1] == null) continue;
+            failure = Reference(labels, file.AsSpan(start+parents,n*2).ToArray(), file.AsSpan(start+pose,n*48).ToArray());
+            if (failure.Contains("local rest pose")) return info + ", " + failure;
         }
         return $"{info}, {links.Count} fixups, {failure}";
+    }
+
+    public static string Reference(string[] labels, byte[] parents, byte[] pose)
+    {
+        int n = labels.Length;
+        if (n is <14 or >256 || parents.Length != 2*n || pose.Length != 48*n) return "invalid array size";
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        var rows = new StringBuilder();
+        int roots=0;
+        for (int j=0;j<n;j++)
+        {
+            string label=labels[j];
+            if (string.IsNullOrEmpty(label) || label.Length>64) return "invalid joint name";
+            if (!label.All(c=>char.IsAsciiLetterOrDigit(c) || c is '_' or '-') || !names.Add(label)) return "invalid joint table";
+            int parent=BitConverter.ToInt16(parents,2*j);
+            if (parent < -1 || parent >= j) return "invalid joint table";
+            if (parent==-1) roots++;
+            int at=48*j;
+            float F(int k)=>BitConverter.ToSingle(pose,at+4*k);
+            float norm=F(4)*F(4)+F(5)*F(5)+F(6)*F(6)+F(7)*F(7);
+            if (!(Math.Abs(norm-1)<0.01f) || !new[]{0,1,2,4,5,6,7,8,9,10}.All(k=>float.IsFinite(F(k))) ||
+                F(8)==0 || F(9)==0 || F(10)==0) return "invalid reference transform";
+            rows.Append(FormattableString.Invariant($"\n{j} {parent} {label} {F(0):R} {F(1):R} {F(2):R} {F(4):R} {F(5):R} {F(6):R} {F(7):R} {F(8):R} {F(9):R} {F(10):R}"));
+            if (j==n-1 && roots==1 && ModelBones.Split(' ').All(names.Contains))
+                return $"{n} joints, local rest pose (index parent name Txyz Qxyzw Sxyz)" + rows;
+        }
+        return "unexpected roots or missing Tiny Rat joints";
     }
 }

@@ -111,6 +111,12 @@ foreach (int width in new[]{4,8})
         Put(at,BitConverter.SingleToInt32Bits(j*0.25f));
     }
     var rest=Skeleton.Describe(file);
+    var parents = file.AsSpan(start+128,2*labels.Length).ToArray();
+    var pose = file.AsSpan(start+512,48*labels.Length).ToArray();
+    Check(rest.EndsWith(Skeleton.Reference(labels, parents, pose), StringComparison.Ordinal), "loaded and serialized poses match");
+    Check(Skeleton.Reference(labels, parents, pose[..^1]) == "invalid array size", "partial pose");
+    BitConverter.GetBytes(float.NaN).CopyTo(pose, 0);
+    Check(Skeleton.Reference(labels, parents, pose) == "invalid reference transform", "nonfinite translation");
     Check(rest.Contains("15 joints") && rest.Contains("\n3 1 j_tail_c 0.75 0 0 0 0 0 1 1 1 1"),"rest and parent");
     Check(Skeleton.Describe(file[..^1]).Contains("invalid section"),"short fixup table");
     file[start+130]=1;
