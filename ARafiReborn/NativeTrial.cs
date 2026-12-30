@@ -43,6 +43,7 @@ public sealed partial class Plugin
 
     private void StopTrial(string message)
     {
+        stretch = null; stretchStatus = "";
         trialStatus = message;
         if (trial == Guid.Empty) return;
         cleanupPending = true;
@@ -144,6 +145,7 @@ public sealed partial class Plugin
         {
             ImGui.TextWrapped("Rafi is active. Gallant Shepherd keeps its normal movements.");
             if (ImGui.Button("Restore Gallant Shepherd")) StopTrial("Rafi removed.");
+            if (trial != Guid.Empty && !cleanupPending) StretchControls();
         }
         else if (config.Enabled)
         {

@@ -8,15 +8,15 @@
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.18.0",
+    "TestingAssemblyVersion": "0.0.19.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798668144",
-    "TestingChangelog": "Rebuilt Rafi for Gallant Shepherd’s ear and jaw joints. Summon Gallant Shepherd and choose Show Rafi in /rafi. If he does not appear, Check Gallant Shepherd now includes the last trial status.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.18.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.18.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.18.0/ARafiReborn.zip"
+    "LastUpdate": "1798668711",
+    "TestingChangelog": "Optional local stretch test. Open /rafi, choose Show Rafi, wait until he stands still, then select Test stretch. This experimental pose change may flicker or crash the game. Use Stop stretch to interrupt. If stuck, restore Gallant Shepherd and resummon.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.19.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.19.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.19.0/ARafiReborn.zip"
   }
 ]

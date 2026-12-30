@@ -12,6 +12,7 @@
     <Compile Include="../ARafiReborn/HoundStretch.cs" Link="HoundStretch.cs" />
     <None Include="../ARafiReborn/Assets/*.bin;../ARafiReborn/Assets/*.hkx;../ARafiReborn/Assets/*.mdl;../ARafiReborn/Assets/*.tex" Link="Assets/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../ARafiReborn/Skeleton.cs" Link="Skeleton.cs" />
+    <Compile Include="../ARafiReborn/StretchClip.cs" Link="StretchClip.cs" />
     <Reference Include="Newtonsoft.Json" HintPath="$(DALAMUD_HOME)/Newtonsoft.Json.dll" />
   </ItemGroup>
 </Project>

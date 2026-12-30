@@ -10,7 +10,7 @@ using RenderSkeleton = FFXIVClientStructs.FFXIV.Client.Graphics.Render.Skeleton;
 namespace ARafiReborn;
 
 // Only on explicit check. Copy through SafeMemory, never follow pointers by direct dereference.
-internal static unsafe class LoadedSkeleton
+internal static unsafe partial class LoadedSkeleton
 {
     private static bool Copy<T>(nint address, out T value) where T : unmanaged
     {

@@ -160,6 +160,25 @@ Check(TrialPaths.Asset("chara/common/m8522b0001_s.tex")=="","leave shared specul
 foreach (var bad in new[]{"C:/private/m8522b0001_d.tex","chara/common/m8522b0001_d.tex",prefix+"../m8522b0001_d.tex",prefix+"m8522b0001_mask.tex",prefix+"m8008b0001_d.tex"})
     Check(TrialPaths.Asset(bad)=="","reject unrelated texture");
 byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(AppContext.BaseDirectory,"Assets",file));
+{
+    var clip=new StretchClip(Asset("ShepherdStretch.bin"));
+    int[] parents=[-1,0,1,1,2,2,3,2,3,3,4,5,6,7,8,9,12,10,11,12,12,12,12,13,14,15,17,18,16,28];
+    var rig="30 joints";
+    for (int i=0;i<30;i++) rig+=$"\n{i} {parents[i]} {liveShepherd[i]} 0";
+    Check(StretchClip.MatchesRig(rig) && !StretchClip.MatchesRig(rig.Replace("21 12","21 11")), "exact stretch joint hierarchy");
+    var pose=new StretchClip.Transform[30];
+    for(int i=0;i<30;i++) { pose[i].Rotation=System.Numerics.Quaternion.Identity; pose[i].Scale=System.Numerics.Vector4.One; }
+    Check(!clip.Apply(-1,pose) && !clip.Apply(StretchClip.Duration,pose) && !clip.Apply(1,pose[..29]), "one shot and exact buffer");
+    for(int i=0;i<444;i++)
+        if (!clip.Apply(i/48d,pose) || !Array.TrueForAll(pose,t=>t.Valid && t.Scale==System.Numerics.Vector4.One))
+            throw new Exception("Invalid interpolated stretch");
+    clip.Apply(44/24d,pose);
+    float bow=pose[12].Position.Y;
+    clip.Apply(124/24d,pose);
+    Check(pose[12].Position.Y>bow+0.1f && pose[0].Position==System.Numerics.Vector3.Zero,"front bow then rear stretch");
+    pose[1].Position.X=float.NaN;
+    Check(!clip.Apply(1,pose),"reject invalid pose");
+}
 var mdl=Asset("Rafi.mdl");
 var desc=ModelV6.Describe(mdl);
 Check(desc.Contains("Bones in model order: 1 n_root") && desc.Contains("Bone 0 XYZ"),"rigid root binding");

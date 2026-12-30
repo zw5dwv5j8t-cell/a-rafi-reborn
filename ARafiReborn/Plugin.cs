@@ -56,6 +56,7 @@ public sealed partial class Plugin : IDalamudPlugin
     private void Draw()
     {
         MonitorTrial();
+        if (stretch != null) UpdateStretch();
         if (!open) return;
         ImGui.SetNextWindowSize(new(430, 280), ImGuiCond.FirstUseEver);
         var visible = ImGui.Begin("A Rafi Reborn###ARafiReborn", ref open);
