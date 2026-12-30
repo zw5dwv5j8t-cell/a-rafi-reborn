@@ -20,6 +20,8 @@ public static class AnimationFiles
     public static int Version(ReadOnlySpan<byte> tag)
     {
         if (tag.Length < 32 || !tag.StartsWith(Magic)) return 0;
+        // Tagfile revision 3 starts with a class definition instead of an SDK string.
+        if (tag[8..].StartsWith("\x02\x06\x04(hkRootLevelContainer"u8)) return 10;
         if (tag[8..].StartsWith("\x02\x08\x1chk_2012.2.0-r1"u8)) return 12;
         if (tag[8..].StartsWith("\x02\x0a\x1chk_2014.1.0-r1"u8)) return 14;
         return 0;

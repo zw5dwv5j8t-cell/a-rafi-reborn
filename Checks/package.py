@@ -9,8 +9,8 @@ with zipfile.ZipFile(base / "ARafiReborn/latest.zip") as archive:
     manifest = json.loads(archive.read("ARafiReborn.json"))
     assert manifest["DalamudApiLevel"] == 15
     assert manifest["InternalName"] == "ARafiReborn"
-    assert manifest["AssemblyVersion"] == "0.0.11.0"
+    assert manifest["AssemblyVersion"] == "0.0.12.0"
     assert b"/home/" not in archive.read("ARafiReborn.deps.json")
-    for asset in ["Rafi.mdl", "Coat.tex", "Flat.tex", "Matte.tex", "Canine.mdl", "rafi-skel.hkx", "rafi-anim.hkx", "skel-14.hkx", "anim-14.hkx"]:
+    for asset in ["Rafi.mdl", "Coat.tex", "Flat.tex", "Matte.tex", "Canine.mdl", "rafi-skel.hkx", "rafi-anim.hkx", "skel-10.hkx", "anim-10.hkx", "skel-14.hkx", "anim-14.hkx"]:
         assert (base.parents[1] / "Assets" / asset).read_bytes() in archive.read("ARafiReborn.dll")
     print("Archive files, bytes and manifest verified")

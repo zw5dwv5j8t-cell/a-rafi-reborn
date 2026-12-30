@@ -22,11 +22,21 @@ static class AnimationChecks
             }
             if(sum!=255) throw new Exception("Invalid canine weights");
         }
-        foreach(var v in new[]{12,14})
+        foreach(var v in new[]{10,12,14})
         {
-            var rig=asset(v==14?"skel-14.hkx":"rafi-skel.hkx");
-            var anim=asset(v==14?"anim-14.hkx":"rafi-anim.hkx");
+            var rig=asset(v==12?"rafi-skel.hkx":$"skel-{v}.hkx");
+            var anim=asset(v==12?"rafi-anim.hkx":$"anim-{v}.hkx");
             check(AnimationFiles.Version(rig)==v && AnimationFiles.Version(anim)==v,"Havok SDK pair");
+            if(v==10)
+            {
+                var reported=Convert.FromHexString("02060428686B526F6F744C6576656C436F");
+                check(rig.AsSpan(8,17).SequenceEqual(reported) && anim.AsSpan(8,17).SequenceEqual(reported),
+                    "both legacy assets match reported Tiny Rat headers");
+                var original=Convert.FromHexString("1E0DB0CACEFA11D002060428686B526F6F744C6576656C436F6E7461696E6572");
+                check(AnimationFiles.Version(original)==10,"legacy root class recognized");
+                original[^1]^=1;
+                check(AnimationFiles.Version(original)==0,"reject unrelated class after shared prefix");
+            }
             var sk=new byte[512];
             var pap=new byte[14400];
             void Write(byte[] buffer,int pos,int value)=>BitConverter.GetBytes(value).CopyTo(buffer,pos);

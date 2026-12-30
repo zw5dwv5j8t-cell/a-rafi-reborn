@@ -18,7 +18,7 @@ public sealed partial class Plugin
 
     private string ExtractTrial(string file)
     {
-        var folder = Path.Combine(pi.GetPluginConfigDirectory(), "NativeTrial-0011");
+        var folder = Path.Combine(pi.GetPluginConfigDirectory(), "NativeTrial-0012");
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, file);
         using var source = typeof(Plugin).Assembly.GetManifestResourceStream("ARafiReborn.Assets." + file)
@@ -77,10 +77,11 @@ public sealed partial class Plugin
             return buffer.ToArray();
         }
         var sk = data.GetFile(Skeleton.Path)?.Data ?? throw new InvalidDataException("Skeleton unavailable");
-        var newer = sk.Length >= 112 && AnimationFiles.Version(sk.AsSpan(112)) == 14;
+        var version = sk.Length >= 112 ? AnimationFiles.Version(sk.AsSpan(112)) : 0;
         var result = AnimationFiles.Prepare(sk,
             data.GetFile(AnimationFiles.Path)?.Data ?? throw new InvalidDataException("Animation package unavailable"),
-            Embedded(newer ? "skel-14.hkx" : "rafi-skel.hkx"), Embedded(newer ? "anim-14.hkx" : "rafi-anim.hkx"));
+            Embedded(version is 10 or 14 ? $"skel-{version}.hkx" : "rafi-skel.hkx"),
+            Embedded(version is 10 or 14 ? $"anim-{version}.hkx" : "rafi-anim.hkx"));
         var folder = Path.GetDirectoryName(files[Report.ModelPath])!;
         string Write(string name, byte[] bytes)
         {

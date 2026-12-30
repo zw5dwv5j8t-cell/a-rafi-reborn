@@ -1,6 +1,6 @@
-# A Rafi Reborn · Windows trial 0.0.11.0
+# A Rafi Reborn · Windows trial 0.0.12.0
 
-This testing build adds optional walking, idle wagging and stretching for your own Tiny Rat. It requires Penumbra. **The animated trial is unverified in-game and may distort the model or crash the game.** Start somewhere quiet where a restart is safe.
+This update supports the older Havok format reported for Tiny Rat. The optional animation trial includes walking, idle wagging and stretching. It requires Penumbra. **The animated trial is unverified in-game and may distort the model or crash the game.** Start somewhere quiet where a restart is safe.
 
 1. In Dalamud Settings → Experimental → Custom Plugin Repositories, add and enable `https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repo.json`. Enable **Get plugin testing builds** and save.
 2. Open `/xlplugins`, find **A Rafi Reborn** and install the testing build. Unload any development copy first.
