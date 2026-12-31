@@ -1,4 +1,4 @@
-# A Rafi Reborn · Windows trial 0.0.30.0
+# A Rafi Reborn · Windows trial 0.0.31.0
 
 This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. A paired Lightless player confirmed the appearance in an earlier build.
 
@@ -13,6 +13,8 @@ The trial requests a temporary collection without forcing an existing assignment
 The plugin saves its generated model and textures in `ARafiReborn.Generated` inside the configured Penumbra mod folder so Lightless can index them. These files remain available after dismissal for pending transfers. They are reused on subsequent summons. The plugin leaves game files untouched.
 
 ## Test sitting
+
+Use **Test lie down** in `/rafi` while stationary for a 12-second local preview. Rafi rests his chin on the ground before rising. Lying down is manual only.
 
 While Rafi is standing still, open `/rafi` and select **Test sit**. He sits down, rests his tail on the ground and stands again over eight seconds. Movement interrupts the pose.
 

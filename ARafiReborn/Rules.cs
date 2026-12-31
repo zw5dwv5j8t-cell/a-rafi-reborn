@@ -177,7 +177,7 @@ internal sealed class SummonGate
     internal void Pause() => attempts = 5;
 }
 
-internal enum Reaction { Stretch, Pet, Belly, Sit }
+internal enum Reaction { Stretch, Pet, Belly, Sit, Lie }
 internal static class PetRules
 {
     internal static bool MatchesCommand(string requested, string primary, string alias) =>

@@ -156,6 +156,8 @@ public sealed partial class Plugin
             ImGui.SameLine();
             if (ImGui.Button("Test belly rubs")) StartStretch("Manual",Reaction.Belly);
             if (ImGui.Button("Test sit")) StartStretch("Manual",Reaction.Sit);
+            ImGui.SameLine();
+            if (ImGui.Button("Test lie down")) StartStretch("Manual",Reaction.Lie);
         }
         ImGui.TextWrapped("Target Rafi and use /pet to interact.");
         ImGui.TextWrapped("Local only. Experimental render hook may crash the game. Keep Rafi still. If he gets stuck, restore the Shepherd and resummon.");

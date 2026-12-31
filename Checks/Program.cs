@@ -269,6 +269,14 @@ byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(Ap
     var hip=seated[4].Position.Y;
     Check(sit.Apply(4,seated) && seated[4].Position.Y<hip-.12f && Vector3.Distance(paw,seated[24].Position)<.001f,"sit lowers hips with planted forepaw");
     Check(sit.Apply(7.65,seated) && Math.Abs(seated[4].Position.Y-hip)<.001f && !sit.Apply(8,seated),"stand and finish");
+    var lie=new StretchClip(Asset("ShepherdLie.bin"),Reaction.Lie);
+    Check(lie.Apply(.35,seated) && seated[12].Position.Y>.39f,"lie starts standing");
+    Check(lie.Apply(3,seated) && seated[12].Position.Y<.075f && seated[3].Position.Y<.11f,"lower head and chest");
+    var rest=(StretchClip.Transform[])seated.Clone();
+    Check(lie.Apply(9,seated) && seated[0].Position==Vector3.Zero,"rest preserves root");
+    foreach(int bone in new[]{12,13,24,25,26,27})
+        Check(Vector3.Distance(rest[bone].Position,seated[bone].Position)<.0001f,"stable head, tail and paws");
+    Check(lie.Apply(11.65,seated) && seated[12].Position.Y>.39f && !lie.Apply(12,seated),"rise and finish");
     Check(PetRules.MatchesCommand("/pet","/stroke","/pet") &&
           PetRules.MatchesCommand("/stretch","/stretch","") &&
           !PetRules.MatchesCommand("/pet","/poke",""),"Pet alias, stretch primary and unrelated command");
