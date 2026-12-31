@@ -277,6 +277,22 @@ byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(Ap
     foreach(int bone in new[]{12,13,24,25,26,27})
         Check(Vector3.Distance(rest[bone].Position,seated[bone].Position)<.0001f,"stable head, tail and paws");
     Check(lie.Apply(11.65,seated) && seated[12].Position.Y>.39f && !lie.Apply(12,seated),"rise and finish");
+    Check(IdleSitGate.Pick(0)==Reaction.Rest && IdleSitGate.Pick(1)==Reaction.Sit &&
+        IdleSitGate.Pick(2)==Reaction.Sit && IdleSitGate.Pick(3)==Reaction.Sit,"one extended rest per four choices");
+    var settle=new StretchClip(Asset("ShepherdRest.bin"),Reaction.Rest);
+    Check(settle.Apply(5,seated) && seated[4].Position.Y<hip-.12f && seated[12].Position.Y>.39f,"start from seated hold");
+    for(int tick=101;tick<=290;tick++)
+    {
+        var oldHead=seated[12].Position;
+        var oldHip=seated[4].Position;
+        Check(settle.Apply(tick/20d,seated) && seated[0].Position==Vector3.Zero &&
+            seated[12].Position.Y<=oldHead.Y+.0001f && Vector3.Distance(oldHead,seated[12].Position)<.013f &&
+            Vector3.Distance(oldHip,seated[4].Position)<.008f && seated[4].Position.Y<hip-.10f,
+            "continuous descent and hold without standing");
+    }
+    foreach(int bone in new[]{12,13,24,25,26,27})
+        Check(Vector3.Distance(rest[bone].Position,seated[bone].Position)<.0001f,"match lying pose");
+    Check(settle.Apply(17.65,seated) && seated[12].Position.Y>.39f && !settle.Apply(18,seated),"rest rises and releases");
     Check(PetRules.MatchesCommand("/pet","/stroke","/pet") &&
           PetRules.MatchesCommand("/stretch","/stretch","") &&
           !PetRules.MatchesCommand("/pet","/poke",""),"Pet alias, stretch primary and unrelated command");

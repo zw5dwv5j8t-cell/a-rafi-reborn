@@ -130,7 +130,7 @@ public sealed partial class Plugin
         using var buffer=new MemoryStream();
         stream.CopyTo(buffer);
         stretchOrigin=dog.Position;
-        stretchTurn=reaction!=Reaction.Sit && stretchSource!="Manual" && objects.LocalPlayer is { } owner && owner.IsValid()
+        stretchTurn=stretchSource is "/stretch" or "/pet" && objects.LocalPlayer is { } owner && owner.IsValid()
             ? StretchClip.FacingDelta(owner.Position-stretchOrigin,dog.Rotation) : 0;
         lastHead=null;
         stretchFrames=headChanges=0;
@@ -158,6 +158,8 @@ public sealed partial class Plugin
             if (ImGui.Button("Test sit")) StartStretch("Manual",Reaction.Sit);
             ImGui.SameLine();
             if (ImGui.Button("Test lie down")) StartStretch("Manual",Reaction.Lie);
+            ImGui.SameLine();
+            if (ImGui.Button("Test sit to rest")) StartStretch("Manual",Reaction.Rest);
         }
         ImGui.TextWrapped("Target Rafi and use /pet to interact.");
         ImGui.TextWrapped("Local only. Experimental render hook may crash the game. Keep Rafi still. If he gets stuck, restore the Shepherd and resummon.");

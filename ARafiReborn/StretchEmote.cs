@@ -72,7 +72,7 @@ public sealed partial class Plugin
             }
             if (idleSit.TrySit(now,player.Address,player.Position,dog.Address,dog.Position,
                 static () => Random.Shared.Next(5)<3))
-                StartStretch("Idle",Reaction.Sit);
+                StartStretch("Idle",IdleSitGate.Pick(Random.Shared.Next(4)));
         }
         catch (Exception) { CancelIdle(); stretchStatus="Emote detection unavailable."; }
     }

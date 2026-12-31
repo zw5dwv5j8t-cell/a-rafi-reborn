@@ -35,7 +35,7 @@ internal sealed class StretchClip
     internal readonly double Length;
     internal StretchClip(byte[] data, Reaction reaction=Reaction.Stretch)
     {
-        Length=reaction switch { Reaction.Lie=>12, Reaction.Pet=>4.5, Reaction.Belly or Reaction.Sit=>8, _=>Duration };
+        Length=reaction switch { Reaction.Rest=>18, Reaction.Lie=>12, Reaction.Pet=>4.5, Reaction.Belly or Reaction.Sit=>8, _=>Duration };
         if (data.Length != samples.Length*28) throw new InvalidDataException();
         for (int i=0;i<samples.Length;i++)
         {

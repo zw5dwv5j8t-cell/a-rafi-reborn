@@ -4,6 +4,7 @@ namespace ARafiReborn;
 
 internal sealed class IdleSitGate
 {
+    internal static Reaction Pick(int draw) => draw==0 ? Reaction.Rest : Reaction.Sit;
     private nint owner, dog;
     private Vector3 ownerAnchor, dogAnchor;
     private long ownerSince, dogSince, last, next;
@@ -177,7 +178,7 @@ internal sealed class SummonGate
     internal void Pause() => attempts = 5;
 }
 
-internal enum Reaction { Stretch, Pet, Belly, Sit, Lie }
+internal enum Reaction { Stretch, Pet, Belly, Sit, Lie, Rest }
 internal static class PetRules
 {
     internal static bool MatchesCommand(string requested, string primary, string alias) =>
