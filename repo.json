@@ -8,15 +8,15 @@
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.37.0",
+    "TestingAssemblyVersion": "0.0.38.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798725478",
-    "TestingChangelog": "Optional Obedient mode during shared sitting may reduce wandering. Enable it in /rafi with Join /sit. Use Copy movement result while seated and after standing. Off by default.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.37.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.37.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.37.0/ARafiReborn.zip"
+    "LastUpdate": "1798748983",
+    "TestingChangelog": "Rafi now lowers his chest and rolls onto his back for a longer belly rub. Try Test belly rubs in /rafi. The full animation lasts 14 seconds, including about six seconds on his back.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.38.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.38.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.38.0/ARafiReborn.zip"
   }
 ]

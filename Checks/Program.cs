@@ -367,9 +367,17 @@ byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(Ap
         var petClip=new StretchClip(Asset($"Shepherd{kind}.bin"),kind);
         var sample=new StretchClip.Transform[30];
         for(int i=0;i<30;i++) sample[i].Rotation=Quaternion.Identity;
-        Check(petClip.Length==(kind==Reaction.Pet ? 4.5 : 8),"reaction length");
+        Check(petClip.Length==(kind==Reaction.Pet ? 4.5 : 14),"reaction length");
         Check(petClip.Apply(petClip.Length/2,sample) && sample[0].Position==Vector3.Zero,"stable reaction root");
         Check(kind==Reaction.Pet ? sample[12].Position.Y>.405f : sample[24].Position.Y>sample[3].Position.Y,"head raised or paws up");
+        if (kind==Reaction.Belly)
+        {
+            var hold=new StretchClip.Transform[30];
+            for(int i=0;i<30;i++) hold[i].Rotation=Quaternion.Identity;
+            Check(petClip.Apply(2.2,hold) && hold[24].Position.Y<hold[3].Position.Y,"chest down before rolling");
+            for(int i=0;i<=22;i++)
+                Check(petClip.Apply(4.25+.25*i,hold) && hold[24].Position.Y>hold[3].Position.Y && hold[25].Position.Y>hold[3].Position.Y,"both paws up throughout belly rub");
+        }
         var headStart=sample[12].Position;
         float headTravel=0,tailTravel=0;
         var tailStart=sample[23].Position;
