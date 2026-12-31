@@ -15,12 +15,12 @@ public sealed partial class Plugin
     private readonly ICondition conditions;
     private string report = "";
 
-    private unsafe IGameObject? OwnShepherd()
+    private unsafe IGameObject? OwnShepherd(bool restoring=false)
     {
         var player = objects.LocalPlayer;
         if (!config.Enabled || player == null || !player.IsValid() || player.Address == 0 ||
-            player.CurrentMinion?.RowId != Preferences.GallantShepherd || conditions[ConditionFlag.Mounted] ||
-            conditions[ConditionFlag.InCombat]) return null;
+            player.CurrentMinion?.RowId != Preferences.GallantShepherd || (!restoring && (conditions[ConditionFlag.Mounted] ||
+            conditions[ConditionFlag.InCombat]))) return null;
         var address = (nint)((NativeCharacter*)player.Address)->CompanionData.CompanionObject;
         if (address == 0) return null;
         var rat = objects.CreateObjectReference(address);

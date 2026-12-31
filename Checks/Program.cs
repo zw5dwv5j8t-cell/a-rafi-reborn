@@ -28,9 +28,28 @@ for (int i=361;i<390;i++) Sample(i,.1f,0,3);
 Check(!Sample(392,.1f,0,3) && !Sample(393,float.NaN),"gap and invalid position reset");
 var legacyPrefs=JsonConvert.DeserializeObject<Preferences>("{}")!;
 Check(legacyPrefs.IdleSit,"existing settings opt into idle sit");
+Check(!legacyPrefs.ObedientSit,"experimental mode off on upgrade");
+legacyPrefs.ObedientSit=true;
+Check(JsonConvert.DeserializeObject<Preferences>(JsonConvert.SerializeObject(legacyPrefs))!.ObedientSit,"experiment persists");
+var movement=new SitOverride();
+Check(movement.Step(false,true,true,false)==SitChange.None,"no write outside shared sit");
+Check(movement.Step(true,false,true,false)==SitChange.None,"no write to another dog");
+Check(movement.Step(true,true,false,true)==SitChange.None && movement.Step(false,true,false,true)==SitChange.None,"never claim existing obedient mode");
+Check(movement.Step(true,true,false,false)==SitChange.None,"leave stationary alone");
+Check(movement.Step(true,true,true,false)==SitChange.Apply && movement.Applied,"apply on confirmed sit");
+Check(movement.Step(true,true,false,true)==SitChange.None && movement.Applied,"hold without repeated writes");
+Check(movement.Step(false,true,false,true)==SitChange.Restore && !movement.Applied,"restore on stand or disable");
+Check(movement.Step(false,true,false,true)==SitChange.None,"restore only once");
+Check(movement.Step(true,true,true,false)==SitChange.Apply && movement.Step(true,true,true,false)==SitChange.Lost &&
+    movement.Step(true,true,true,false)==SitChange.None,"do not fight game changes");
+movement.Step(false,true,true,false);
+Check(movement.Step(true,true,true,false)==SitChange.Apply && movement.Step(false,false,false,true)==SitChange.Lost &&
+    !movement.Applied,"do not restore to replacement");
+Check(movement.Step(true,true,true,false)==SitChange.Apply && movement.Step(false,true,false,false)==SitChange.Lost,"preserve external changes on release");
 legacyPrefs.IdleSit=false;
 Check(!JsonConvert.DeserializeObject<Preferences>(JsonConvert.SerializeObject(legacyPrefs))!.IdleSit,"idle switch persists");
 legacyPrefs.Reset();
+Check(!legacyPrefs.ObedientSit,"reset disables experiment");
 Check(legacyPrefs.IdleSit,"reset idle preference");
 var summon = new SummonGate();
 Check(!summon.Ready(0,0) && !summon.Ready(10,500) && !summon.Ready(10,1499),"wait for stable summon");

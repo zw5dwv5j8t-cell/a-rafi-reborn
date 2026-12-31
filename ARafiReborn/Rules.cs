@@ -50,6 +50,7 @@ public class Preferences
     public const int DefaultHeight = 58;
     public bool Enabled { get; set; } = true;
     public bool IdleSit { get; set; } = true;
+    public bool ObedientSit { get; set; }
     public bool JoinSit { get; set; } = true;
     public bool JoinStretch { get; set; } = true;
     private int height = DefaultHeight;
@@ -64,6 +65,7 @@ public class Preferences
         Enabled = true;
         IdleSit = true;
         JoinSit = true;
+        ObedientSit = false;
         JoinStretch = true;
         HeightCm = DefaultHeight;
     }
@@ -236,5 +238,26 @@ internal sealed class SettleWait(long start, bool sharedSit=false)
         }
         last=now;
         return now-since>=1500;
+    }
+}
+
+internal enum SitChange { None, Apply, Restore, Lost }
+
+internal sealed class SitOverride
+{
+    internal bool Applied { get; private set; }
+    private bool attempted;
+
+    internal SitChange Step(bool requested, bool sameDog, bool independent, bool obedient)
+    {
+        if (!requested) attempted=false;
+        if (Applied && (!sameDog || !obedient || !requested))
+        {
+            Applied=false;
+            return sameDog && obedient ? SitChange.Restore : SitChange.Lost;
+        }
+        if (!requested || attempted || !sameDog || !independent) return SitChange.None;
+        attempted=Applied=true;
+        return SitChange.Apply;
     }
 }

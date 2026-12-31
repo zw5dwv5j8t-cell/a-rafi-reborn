@@ -53,6 +53,7 @@ public sealed partial class Plugin : IDalamudPlugin
         if (watchDog != 0) ObserveReaction();
         ObserveStretch();
         PrepareRenderFrame();
+        UpdateObedience();
     }
 
     private void UpdatePlates(INamePlateUpdateContext context, IReadOnlyList<INamePlateUpdateHandler> handlers)
@@ -128,6 +129,7 @@ public sealed partial class Plugin : IDalamudPlugin
                 pi.SavePluginConfig(config);
             }
             if (joinSit && (sitEmote==0 || groundSitEmote==0)) ImGui.TextWrapped("One or more sit commands unavailable. Toggle Join /sit to retry.");
+            ObedienceControls();
             var idle=config.IdleSit;
             if (ImGui.Checkbox("Sit occasionally while idle",ref idle))
             {

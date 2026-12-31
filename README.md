@@ -1,6 +1,6 @@
-# A Rafi Reborn · Windows trial 0.0.36.0
+# A Rafi Reborn · Windows trial 0.0.37.0
 
-This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. A paired Lightless player confirmed the appearance in an earlier build.
+This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement by default. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. A paired Lightless player confirmed the appearance in an earlier build.
 
 1. In Dalamud Settings → Experimental → Custom Plugin Repositories, add and enable `https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repo.json`. Enable **Get plugin testing builds** and save.
 2. Open `/xlplugins`, find **A Rafi Reborn** and install the testing build. Unload any development copy first.
@@ -17,6 +17,8 @@ The plugin saves its generated model and textures in `ARafiReborn.Generated` ins
 With **Join /sit** enabled in `/rafi` (default), use `/sit`, `/lounge` or `/groundsit` while Rafi is still. He stays seated with you without targeting and has one 25% chance to lie down after 30 seconds. He gets up when you stand. Moving interrupts the sit. This local reaction works independently of automatic idle sitting.
 
 Choose **Test next shared sit** while standing, then use `/sit` or `/groundsit`. Rafi starts lying down after six seconds for this test. If he misses the emote or stops early, use **Copy sit result** before another test.
+
+**Experimental: Obedient while seated** is off by default. Enable it with **Join /sit** in `/rafi`, then use `/sit` or `/groundsit`. During a confirmed shared sit the plugin tries changing your active Shepherd from Independent to Obedient locally. It leaves movement and collision to the game. Use **Copy movement result** while seated and again after standing. The plugin restores Independent only if it still recognizes the same companion and its change is intact. If following looks wrong, turn the option off and dismiss and resummon the Shepherd. Wandering prevention is unverified in game.
 
 If Rafi wanders during a shared sit, he sits again after 1.5 seconds of stillness. He can rejoin as often as needed while you remain seated, keeping the original rest decision and timing. Manual sit, lie down and sit-to-rest previews can retry once within 15 seconds. Select **Cancel retry** in `/rafi` to stop waiting.
 

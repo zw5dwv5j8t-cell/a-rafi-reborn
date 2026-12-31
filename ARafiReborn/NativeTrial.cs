@@ -43,6 +43,7 @@ public sealed partial class Plugin
 
     private void StopTrial(string message)
     {
+        UpdateObedience(true);
         renderGate.Cancel();
         trigger.Observe(0,0,0,false);
         petTrigger.Observe(0,0,0,false);
@@ -178,7 +179,7 @@ public sealed partial class Plugin
         if (cleanupPending) { ImGui.TextWrapped(trialStatus); return; }
         if (trial != Guid.Empty)
         {
-            ImGui.TextWrapped("Rafi is active. Gallant Shepherd keeps its normal movements.");
+            ImGui.TextWrapped("Rafi is active.");
 
             if (trial != Guid.Empty && !cleanupPending) StretchControls();
         }
