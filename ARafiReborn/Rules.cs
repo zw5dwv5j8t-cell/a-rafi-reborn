@@ -215,3 +215,21 @@ internal sealed class SharedSit(bool rest, bool preview=false)
         released=seconds;
     }
 }
+
+internal sealed class SettleWait(long start)
+{
+    private Vector3 anchor;
+    private long since, last;
+    internal bool Expired(long now) => now-start>=15000;
+    internal bool Ready(long now, Vector3 position)
+    {
+        if (Expired(now) || !float.IsFinite(position.LengthSquared())) return false;
+        if (last==0 || now-last>500 || Vector3.DistanceSquared(anchor,position)>=.0004f)
+        {
+            anchor=position;
+            since=now;
+        }
+        last=now;
+        return now-since>=1500;
+    }
+}

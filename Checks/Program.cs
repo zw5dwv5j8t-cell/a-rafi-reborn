@@ -98,6 +98,11 @@ Check(!trigger.Observe(1,0,9,true) && trigger.Observe(1,9,9,true),"join next str
 Check(!trigger.Observe(1,0,9,true) && !trigger.Observe(2,9,9,true),"no stale character trigger");
 Check(!trigger.Observe(0,0,0,false) && !trigger.Observe(2,9,9,true),"no replay on resummon");
 var p = new Preferences();
+var wait=new SettleWait(100);
+for(int t=100;t<=1600;t+=100) Check(!wait.Ready(t,new Vector3(t*.001f,0,0)),"never retry while moving");
+for(int t=1700;t<3100;t+=100) Check(!wait.Ready(t,new Vector3(1.6f,0,0)),"settle before retry");
+Check(wait.Ready(3100,new Vector3(1.6f,0,0)),"retry after stationary interval");
+Check(!wait.Ready(3800,new Vector3(1.6f,0,0)) && !wait.Ready(15100,Vector3.Zero),"gap and timeout");
 var stay=new SharedSit(false);
 Check(stay.Sample(4)==4 && stay.Sample(3600)==5,"remain seated for long sessions");
 stay.Release(3600);

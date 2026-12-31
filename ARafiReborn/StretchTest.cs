@@ -135,6 +135,13 @@ public sealed partial class Plugin
         using var buffer=new MemoryStream();
         stream.CopyTo(buffer);
         stretchOrigin=dog.Position;
+        if (stretchSource=="Manual" && reaction is Reaction.Sit or Reaction.Lie or Reaction.Rest)
+        {
+            var player=objects.LocalPlayer;
+            if (player==null || !player.IsValid()) return "Owner unavailable.";
+            sitOwner=player.Address;
+            sitOrigin=player.Position;
+        }
         stretchTurn=stretchSource is "/stretch" or "/pet" && objects.LocalPlayer is { } owner && owner.IsValid()
             ? StretchClip.FacingDelta(owner.Position-stretchOrigin,dog.Rotation) : 0;
         lastHead=null;
@@ -149,7 +156,11 @@ public sealed partial class Plugin
 
     private void StretchControls()
     {
-        if (stretch!=null)
+        if (settling!=null)
+        {
+            if (ImGui.Button("Cancel retry")) CancelWait();
+        }
+        else if (stretch!=null)
         {
             if (ImGui.Button("Stop animation")) EndStretch("Stopped manually.");
         }
@@ -201,7 +212,19 @@ public sealed partial class Plugin
             if (trial==Guid.Empty || cleanupPending || dog==null || !dog.IsTargetable || dog.Address!=trialCompanion)
             { EndStretch("Rafi is no longer available."); return; }
             if (!(Vector3.DistanceSquared(stretchOrigin,dog.Position)<0.0025f))
-            { EndStretch("Rafi moved."); return; }
+            {
+                bool rejoin=JoiningSit && sawPose && shared is { Leaving:false };
+                bool retry=stretchSource=="Manual" && !manualRetried &&
+                    reaction is Reaction.Sit or Reaction.Lie or Reaction.Rest;
+                if ((rejoin || retry) && float.IsFinite(dog.Position.LengthSquared()))
+                {
+                    pendingSit=shared;
+                    settling=new SettleWait(Environment.TickCount64);
+                }
+                EndStretch("Rafi moved.");
+                if (settling!=null) stretchStatus="Waiting for Rafi to settle before restarting.";
+                return;
+            }
             var error=LoadedSkeleton.Play(dog.Address,stretchTarget,stretch!,sample,stretchTurn,ref lastHead,ref headChanges);
             if (error.Length!=0) { EndStretch(error); return; }
             stretchFrames++;

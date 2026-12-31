@@ -18,7 +18,16 @@ public sealed partial class Plugin
     private System.Numerics.Vector3 sitOrigin;
     private bool JoiningSit => stretch!=null && stretchSource=="/sit";
 
-    private SharedSit? shared;
+    private SharedSit? shared, pendingSit;
+    private SettleWait? settling;
+    private bool manualRetried;
+
+    private void CancelWait()
+    {
+        if (settling!=null) stretchStatus="Stopped waiting for Rafi.";
+        settling=null;
+        pendingSit=null;
+    }
     private long lastSeat;
     private bool sawPose;
     private bool previewNextSit;
@@ -50,7 +59,7 @@ public sealed partial class Plugin
 
     private unsafe void ObserveStretch()
     {
-        if (trial==Guid.Empty || cleanupPending || !config.Enabled) { CancelIdle(); return; }
+        if (trial==Guid.Empty || cleanupPending || !config.Enabled) { CancelWait(); CancelIdle(); return; }
         try
         {
             stretchEmote ??= FindEmote("/stretch");
@@ -61,6 +70,7 @@ public sealed partial class Plugin
             if (player==null || !player.IsValid() || player.Address==0)
             {
                 CancelIdle();
+                CancelWait();
                 trigger.Observe(0,0,0,false);
                 petTrigger.Observe(0,0,0,false);
                 sitTrigger.Observe(0,0,0,false);
@@ -109,6 +119,31 @@ public sealed partial class Plugin
                 PetRules.Targeted(trialCompanion,player.TargetObject?.Address ?? 0))
                 StartStretch("/pet",PetRules.Pick(Random.Shared.Next(4)));
 
+            if (settling!=null)
+            {
+                var dogNow=OwnShepherd();
+                if (settling.Expired(tick) || player.Address!=sitOwner || !player.IsTargetable ||
+                    !(System.Numerics.Vector3.DistanceSquared(player.Position,sitOrigin)<.0025f) ||
+                    dogNow==null || !dogNow.IsTargetable || dogNow.Address!=trialCompanion ||
+                    (current!=0 && !sitting) || (pendingSit!=null && (!config.JoinSit || !seated)))
+                    CancelWait();
+                else if (settling.Ready(tick,dogNow.Position))
+                {
+                    var resume=pendingSit;
+                    StartStretch(stretchSource,reaction);
+                    manualRetried=true;
+                    if (stretch!=null)
+                    {
+                        shared=resume;
+                        lastSeat=tick;
+                        sitReport="Restarted after Rafi settled.";
+                    }
+                    else lastSitError=stretchStatus;
+                }
+                idleSit.Reset();
+                return;
+            }
+
             if (!config.IdleSit || seated || watchDog!=0 || current!=0 || !player.IsTargetable)
             {
                 CancelIdle();
@@ -135,6 +170,7 @@ public sealed partial class Plugin
         }
         catch (Exception ex)
         {
+            CancelWait();
             CancelIdle();
             if (JoiningSit) EndStretch("Owner unavailable.");
             lastSitError=stretchStatus=$"Emote detection unavailable ({ex.GetType().Name}).";
@@ -149,6 +185,8 @@ public sealed partial class Plugin
 
     private void StartStretch(string source, Reaction selected=Reaction.Stretch)
     {
+        CancelWait();
+        manualRetried=false;
         if (SittingIdle) EndStretch("Joining emote.");
         shared=null;
         reaction=selected;
