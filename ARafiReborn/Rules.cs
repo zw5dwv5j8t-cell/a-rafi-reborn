@@ -198,6 +198,11 @@ internal static class PetRules
 internal sealed class SharedSit(bool rest, bool preview=false)
 {
     private double? released;
+    private double restAt=preview ? 6 : 30;
+
+    // Replay the descent from standing, keeping the original rest decision and deadline.
+    internal void Rejoin(double secondsSinceFirstSit)
+        => restAt=System.Math.Max(5,(preview ? 6 : 30)-secondsSinceFirstSit);
     private double from;
     public bool WillRest => rest;
     public bool Leaving => released.HasValue;
@@ -206,7 +211,7 @@ internal sealed class SharedSit(bool rest, bool preview=false)
         if (released is double start)
             return from>=8 ? 15+seconds-start : from-(seconds-start)*System.Math.Max(1,from/2);
         if (seconds<5) return seconds;
-        return rest ? System.Math.Clamp(seconds-(preview ? 1 : 25),5,10) : 5;
+        return rest ? System.Math.Clamp(seconds-restAt+5,5,10) : 5;
     }
     public void Release(double seconds)
     {
@@ -216,11 +221,11 @@ internal sealed class SharedSit(bool rest, bool preview=false)
     }
 }
 
-internal sealed class SettleWait(long start)
+internal sealed class SettleWait(long start, bool sharedSit=false)
 {
     private Vector3 anchor;
     private long since, last;
-    internal bool Expired(long now) => now-start>=15000;
+    internal bool Expired(long now) => !sharedSit && now-start>=15000;
     internal bool Ready(long now, Vector3 position)
     {
         if (Expired(now) || !float.IsFinite(position.LengthSquared())) return false;

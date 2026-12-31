@@ -28,7 +28,7 @@ public sealed partial class Plugin
         settling=null;
         pendingSit=null;
     }
-    private long lastSeat;
+    private long lastSeat, firstSit;
     private bool sawPose;
     private bool previewNextSit;
     private string sitReport="No shared sit detected.", lastSitError="None";
@@ -98,11 +98,11 @@ public sealed partial class Plugin
                 }
             }
             if (sitTrigger.ObserveSit(player.Address,sitting || seated,
-                config.JoinSit && player.IsTargetable && (stretch==null || SittingIdle)))
+                config.JoinSit && pendingSit==null && player.IsTargetable && (stretch==null || SittingIdle)))
             {
                 sitOwner=player.Address;
                 sitOrigin=player.Position;
-                lastSeat=tick;
+                firstSit=lastSeat=tick;
                 sawPose=seated;
                 StartStretch("/sit",Reaction.Rest);
                 if (stretch!=null)
@@ -121,19 +121,26 @@ public sealed partial class Plugin
 
             if (settling!=null)
             {
+                if (pendingSit!=null && seated)
+                {
+                    sawPose=true;
+                    lastSeat=tick;
+                }
                 var dogNow=OwnShepherd();
                 if (settling.Expired(tick) || player.Address!=sitOwner || !player.IsTargetable ||
                     !(System.Numerics.Vector3.DistanceSquared(player.Position,sitOrigin)<.0025f) ||
                     dogNow==null || !dogNow.IsTargetable || dogNow.Address!=trialCompanion ||
-                    (current!=0 && !sitting) || (pendingSit!=null && (!config.JoinSit || !seated)))
+                    (pendingSit==null ? current!=0 && !sitting :
+                        !config.JoinSit || (!seated && (sawPose ? tick-lastSeat>300 : tick-firstSit>2000))))
                     CancelWait();
-                else if (settling.Ready(tick,dogNow.Position))
+                else if ((pendingSit==null || seated) && settling.Ready(tick,dogNow.Position))
                 {
                     var resume=pendingSit;
                     StartStretch(stretchSource,reaction);
                     manualRetried=true;
                     if (stretch!=null)
                     {
+                        resume?.Rejoin((tick-firstSit)/1000d);
                         shared=resume;
                         lastSeat=tick;
                         sitReport="Restarted after Rafi settled.";

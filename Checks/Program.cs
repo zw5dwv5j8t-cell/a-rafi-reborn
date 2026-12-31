@@ -103,7 +103,19 @@ for(int t=100;t<=1600;t+=100) Check(!wait.Ready(t,new Vector3(t*.001f,0,0)),"nev
 for(int t=1700;t<3100;t+=100) Check(!wait.Ready(t,new Vector3(1.6f,0,0)),"settle before retry");
 Check(wait.Ready(3100,new Vector3(1.6f,0,0)),"retry after stationary interval");
 Check(!wait.Ready(3800,new Vector3(1.6f,0,0)) && !wait.Ready(15100,Vector3.Zero),"gap and timeout");
+var waitingTogether=new SettleWait(100,true);
+Check(!waitingTogether.Expired(3600100),"shared wait has no timeout");
+for(int tick=3600100;tick<3601600;tick+=100)
+    Check(!waitingTogether.Ready(tick,Vector3.Zero),"still require quiet interval after long wander");
+Check(waitingTogether.Ready(3601600,Vector3.Zero),"rejoin after long wander");
+var resumed=new SharedSit(true);
+resumed.Rejoin(20);
+Check(resumed.Sample(9)==5 && resumed.Sample(11)==6,"retain original rest deadline");
+resumed.Rejoin(3600);
+Check(resumed.Sample(0)==0 && resumed.Sample(5)==5 && resumed.Sample(8)==8,"ease back into rest after repeated wandering");
 var stay=new SharedSit(false);
+stay.Rejoin(3600);
+Check(stay.Sample(90)==5,"no extra random draw on rejoin");
 Check(stay.Sample(4)==4 && stay.Sample(3600)==5,"remain seated for long sessions");
 stay.Release(3600);
 Check(stay.Sample(3600)==5 && stay.Sample(3602.1)<0,"stand from hold");

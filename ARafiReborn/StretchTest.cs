@@ -213,13 +213,13 @@ public sealed partial class Plugin
             { EndStretch("Rafi is no longer available."); return; }
             if (!(Vector3.DistanceSquared(stretchOrigin,dog.Position)<0.0025f))
             {
-                bool rejoin=JoiningSit && sawPose && shared is { Leaving:false };
+                bool rejoin=JoiningSit && shared is { Leaving:false };
                 bool retry=stretchSource=="Manual" && !manualRetried &&
                     reaction is Reaction.Sit or Reaction.Lie or Reaction.Rest;
                 if ((rejoin || retry) && float.IsFinite(dog.Position.LengthSquared()))
                 {
                     pendingSit=shared;
-                    settling=new SettleWait(Environment.TickCount64);
+                    settling=new SettleWait(Environment.TickCount64,rejoin);
                 }
                 EndStretch("Rafi moved.");
                 if (settling!=null) stretchStatus="Waiting for Rafi to settle before restarting.";
