@@ -234,6 +234,14 @@ foreach (var bad in new[]{"C:/private/m8522b0001_d.tex","chara/common/m8522b0001
 byte[] Asset(string file)=>System.IO.File.ReadAllBytes(System.IO.Path.Combine(AppContext.BaseDirectory,"Assets",file));
 {
     var clip=new StretchClip(Asset("ShepherdStretch.bin"));
+    var sit=new StretchClip(Asset("ShepherdSit.bin"),Reaction.Sit);
+    var seated=new StretchClip.Transform[30];
+    for(int i=0;i<30;i++) seated[i].Rotation=Quaternion.Identity;
+    Check(sit.Apply(.35,seated),"sit starts");
+    var paw=seated[24].Position;
+    var hip=seated[4].Position.Y;
+    Check(sit.Apply(4,seated) && seated[4].Position.Y<hip-.12f && Vector3.Distance(paw,seated[24].Position)<.001f,"sit lowers hips with planted forepaw");
+    Check(sit.Apply(7.65,seated) && Math.Abs(seated[4].Position.Y-hip)<.001f && !sit.Apply(8,seated),"stand and finish");
     Check(PetRules.MatchesCommand("/pet","/stroke","/pet") &&
           PetRules.MatchesCommand("/stretch","/stretch","") &&
           !PetRules.MatchesCommand("/pet","/poke",""),"Pet alias, stretch primary and unrelated command");
