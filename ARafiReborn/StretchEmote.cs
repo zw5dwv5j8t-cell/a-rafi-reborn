@@ -1,4 +1,5 @@
 using System;
+using PoseType = FFXIVClientStructs.FFXIV.Client.Game.Control.EmoteController.PoseType;
 using Dalamud.Game;
 using Lumina.Excel.Sheets;
 using NativeCharacter = FFXIVClientStructs.FFXIV.Client.Game.Character.Character;
@@ -16,6 +17,14 @@ public sealed partial class Plugin
     private nint sitOwner;
     private System.Numerics.Vector3 sitOrigin;
     private bool JoiningSit => stretch!=null && stretchSource=="/sit";
+
+    private SharedSit? shared;
+    private long lastSeat;
+    private bool sawPose;
+    private bool previewNextSit;
+    private string sitReport="No shared sit detected.", lastSitError="None";
+    private ushort observedEmote;
+    private PoseType observedPose;
 
     private ushort FindSit()
     {
@@ -58,18 +67,41 @@ public sealed partial class Plugin
                 if (JoiningSit) EndStretch("Owner unavailable.");
                 return;
             }
-            var current=((NativeCharacter*)player.Address)->EmoteController.EmoteId;
+            ref var controller=ref ((NativeCharacter*)player.Address)->EmoteController;
+            var current=observedEmote=controller.EmoteId;
+            observedPose=controller.CurrentPoseType;
+            bool seated=observedPose is PoseType.Sit or PoseType.GroundSit;
+            long tick=Environment.TickCount64;
             bool sitting=StretchTrigger.IsSit(current,sitEmote.Value,groundSitEmote.Value);
             if (JoiningSit && (!config.JoinSit || player.Address!=sitOwner || !player.IsTargetable ||
                 !(System.Numerics.Vector3.DistanceSquared(player.Position,sitOrigin)<0.0025f) ||
-                (current!=0 && !sitting)))
+                (current!=0 && !sitting && (current==stretchEmote || current==petEmote))))
                 EndStretch("Shared sit interrupted.");
-            if (sitTrigger.ObserveSit(player.Address,sitting,
+            if (JoiningSit && shared!=null)
+            {
+                sawPose |= seated;
+                if (seated || (!sawPose && tick-stretchStart<2000)) lastSeat=tick;
+                if (tick-lastSeat>300 && !shared.Leaving)
+                {
+                    shared.Release((tick-stretchStart)/1000d);
+                    sitReport+=sawPose ? " Owner stood up." : " No seated pose confirmed.";
+                }
+            }
+            if (sitTrigger.ObserveSit(player.Address,sitting || seated,
                 config.JoinSit && player.IsTargetable && (stretch==null || SittingIdle)))
             {
                 sitOwner=player.Address;
                 sitOrigin=player.Position;
-                StartStretch("/sit",Reaction.Sit);
+                lastSeat=tick;
+                sawPose=seated;
+                StartStretch("/sit",Reaction.Rest);
+                if (stretch!=null)
+                {
+                    shared=new SharedSit(previewNextSit || Random.Shared.Next(4)==0,previewNextSit);
+                    previewNextSit=false;
+                    sitReport=$"Started via {current}, pose {observedPose}, rest selected {shared.WillRest}.";
+                }
+                else lastSitError=sitReport=stretchStatus;
             }
             if (trigger.Observe(player.Address,current,stretchEmote.Value,config.JoinStretch && (stretch==null || SittingIdle)))
                 StartStretch("/stretch");
@@ -77,7 +109,7 @@ public sealed partial class Plugin
                 PetRules.Targeted(trialCompanion,player.TargetObject?.Address ?? 0))
                 StartStretch("/pet",PetRules.Pick(Random.Shared.Next(4)));
 
-            if (!config.IdleSit || watchDog!=0 || current!=0 || !player.IsTargetable)
+            if (!config.IdleSit || seated || watchDog!=0 || current!=0 || !player.IsTargetable)
             {
                 CancelIdle();
                 return;
@@ -101,11 +133,11 @@ public sealed partial class Plugin
                 static () => Random.Shared.Next(5)<3))
                 StartStretch("Idle",IdleSitGate.Pick(Random.Shared.Next(4)));
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             CancelIdle();
             if (JoiningSit) EndStretch("Owner unavailable.");
-            stretchStatus="Emote detection unavailable.";
+            lastSitError=stretchStatus=$"Emote detection unavailable ({ex.GetType().Name}).";
         }
     }
 
@@ -118,6 +150,7 @@ public sealed partial class Plugin
     private void StartStretch(string source, Reaction selected=Reaction.Stretch)
     {
         if (SittingIdle) EndStretch("Joining emote.");
+        shared=null;
         reaction=selected;
         stretchSource=source;
         renderCalls=otherThreads=0;

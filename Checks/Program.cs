@@ -98,6 +98,19 @@ Check(!trigger.Observe(1,0,9,true) && trigger.Observe(1,9,9,true),"join next str
 Check(!trigger.Observe(1,0,9,true) && !trigger.Observe(2,9,9,true),"no stale character trigger");
 Check(!trigger.Observe(0,0,0,false) && !trigger.Observe(2,9,9,true),"no replay on resummon");
 var p = new Preferences();
+var stay=new SharedSit(false);
+Check(stay.Sample(4)==4 && stay.Sample(3600)==5,"remain seated for long sessions");
+stay.Release(3600);
+Check(stay.Sample(3600)==5 && stay.Sample(3602.1)<0,"stand from hold");
+var longRest=new SharedSit(true);
+Check(longRest.Sample(29)==5 && longRest.Sample(31)==6 && longRest.Sample(3600)==10,"delayed rest holds");
+longRest.Release(3600);
+Check(longRest.Sample(3600)==15 && longRest.Sample(3603)==18,"rise from rest");
+var fast=new SharedSit(true,true);
+Check(fast.Sample(6)==5 && fast.Sample(7)==6,"forced test accelerates rest");
+fast.Release(7);
+fast.Release(8);
+Check(fast.Sample(7)==6 && fast.Sample(8)==3 && fast.Sample(9.1)<0,"interrupt descent once");
 var sitEdge=new StretchTrigger();
 Check(p.JoinSit && legacyPrefs.JoinSit,"join sit by default");
 bool Join(nint actor,ushort id,bool enabled=true) =>

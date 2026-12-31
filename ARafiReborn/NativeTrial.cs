@@ -47,6 +47,7 @@ public sealed partial class Plugin
         trigger.Observe(0,0,0,false);
         petTrigger.Observe(0,0,0,false);
         sitTrigger.Observe(0,0,0,false);
+        previewNextSit=false;
         if (stretch!=null) EndStretch("Trial stopped.");
         trialStatus = message;
         if (trial == Guid.Empty) return;

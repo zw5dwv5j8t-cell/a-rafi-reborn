@@ -193,3 +193,25 @@ internal static class PetRules
     internal static Reaction Pick(int draw) => draw == 0 ? Reaction.Belly : Reaction.Pet;
     internal static bool Targeted(nint active, nint target) => active != 0 && active == target;
 }
+
+// Map a shared sit onto the existing 18-second sit-to-rest clip.
+internal sealed class SharedSit(bool rest, bool preview=false)
+{
+    private double? released;
+    private double from;
+    public bool WillRest => rest;
+    public bool Leaving => released.HasValue;
+    public double Sample(double seconds)
+    {
+        if (released is double start)
+            return from>=8 ? 15+seconds-start : from-(seconds-start)*System.Math.Max(1,from/2);
+        if (seconds<5) return seconds;
+        return rest ? System.Math.Clamp(seconds-(preview ? 1 : 25),5,10) : 5;
+    }
+    public void Release(double seconds)
+    {
+        if (Leaving) return;
+        from=Sample(seconds);
+        released=seconds;
+    }
+}

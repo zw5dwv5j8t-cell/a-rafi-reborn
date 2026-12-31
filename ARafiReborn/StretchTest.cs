@@ -112,6 +112,11 @@ public sealed partial class Plugin
                 $"Join: {config.JoinStretch}, emote ID: {stretchEmote?.ToString() ?? "unchecked"}, source: {stretchSource}, reaction: {reaction}, pet ID: {petEmote}, join sit: {config.JoinSit}, sit ID: {sitEmote}, groundsit ID: {groundSitEmote}\n"+
                 $"Last test: {(stretchStatus.Length==0 ? "Not run" : stretchStatus)}\n"+
                 $"Render calls: {renderCalls}, off framework thread: {otherThreads}");
+        if (ImGui.Button("Copy sit result"))
+            ImGui.SetClipboardText($"Rafi sit {typeof(Plugin).Assembly.GetName().Version} | Penumbra {penumbra} | join {config.JoinSit} | active {trial!=Guid.Empty && !cleanupPending}\n"+
+                $"Sit {sitEmote}, ground {groundSitEmote}, current {observedEmote}, pose {observedPose}\n"+
+                $"{sitReport} Last issue: {lastSitError}\n"+
+                $"Playback: {stretchSource} {reaction}, updates {stretchFrames}, off thread {otherThreads}. {stretchStatus}");
         if (stretchCheck.Length>0) ImGui.TextWrapped(stretchCheck);
         if (stretchStatus.Length>0) ImGui.TextWrapped(stretchStatus);
     }
@@ -160,6 +165,12 @@ public sealed partial class Plugin
             if (ImGui.Button("Test lie down")) StartStretch("Manual",Reaction.Lie);
             ImGui.SameLine();
             if (ImGui.Button("Test sit to rest")) StartStretch("Manual",Reaction.Rest);
+            if (config.JoinSit)
+            {
+                if (ImGui.Button(previewNextSit ? "Cancel shared sit test" : "Test next shared sit"))
+                    previewNextSit=!previewNextSit;
+                if (previewNextSit) ImGui.TextWrapped("Stand up, then use /sit or /groundsit. Rafi will lie down after six seconds.");
+            }
         }
         ImGui.TextWrapped("Target Rafi and use /pet to interact.");
         ImGui.TextWrapped("Local only. Experimental render hook may crash the game. Keep Rafi still. If he gets stuck, restore the Shepherd and resummon.");
@@ -168,6 +179,12 @@ public sealed partial class Plugin
     private void EndStretch(string reason)
     {
         renderGate.Cancel();
+        if (JoiningSit)
+        {
+            sitReport+=$" {reason} Updates {stretchFrames}, confirmed pose {sawPose}.";
+            if (reason!="Shared sit finished." || !sawPose) lastSitError=sitReport;
+        }
+        shared=null;
         stretch=null;
         stretchStatus=$"{reason} Pre-render updates: {stretchFrames}. Head position changed between updates: {headChanges}.";
     }
@@ -177,16 +194,18 @@ public sealed partial class Plugin
         try
         {
             double elapsed=(Environment.TickCount64-stretchStart)/1000d;
-            if (elapsed>=stretch!.Length) { EndStretch("Test ended."); return; }
+            double sample=shared?.Sample(elapsed) ?? elapsed;
+            if (shared!=null && (sample<0 || sample>=stretch!.Length)) { EndStretch("Shared sit finished."); return; }
+            if (shared==null && elapsed>=stretch!.Length) { EndStretch("Test ended."); return; }
             var dog=OwnShepherd();
             if (trial==Guid.Empty || cleanupPending || dog==null || !dog.IsTargetable || dog.Address!=trialCompanion)
             { EndStretch("Rafi is no longer available."); return; }
             if (!(Vector3.DistanceSquared(stretchOrigin,dog.Position)<0.0025f))
             { EndStretch("Rafi moved."); return; }
-            var error=LoadedSkeleton.Play(dog.Address,stretchTarget,stretch!,elapsed,stretchTurn,ref lastHead,ref headChanges);
+            var error=LoadedSkeleton.Play(dog.Address,stretchTarget,stretch!,sample,stretchTurn,ref lastHead,ref headChanges);
             if (error.Length!=0) { EndStretch(error); return; }
             stretchFrames++;
-            stretchStatus=$"Local {reaction} {elapsed:F1} / {stretch!.Length:F2} s";
+            stretchStatus=shared!=null ? $"Together {elapsed:F1}s - {(shared.Leaving ? "getting up" : sample>=8 ? "resting" : sample>5 ? "lying down" : "sitting")}" : $"Local {reaction} {elapsed:F1} / {stretch!.Length:F2} s";
         }
         catch (Exception ex) { EndStretch($"Playback failed ({ex.GetType().Name})."); }
     }

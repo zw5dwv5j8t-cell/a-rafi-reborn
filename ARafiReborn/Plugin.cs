@@ -122,6 +122,7 @@ public sealed partial class Plugin : IDalamudPlugin
             if (ImGui.Checkbox("Join /sit",ref joinSit))
             {
                 config.JoinSit=joinSit;
+                previewNextSit=false;
                 sitTrigger.Observe(0,0,0,false);
                 sitEmote=groundSitEmote=null;
                 pi.SavePluginConfig(config);

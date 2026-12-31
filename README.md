@@ -1,4 +1,4 @@
-# A Rafi Reborn · Windows trial 0.0.33.0
+# A Rafi Reborn · Windows trial 0.0.34.0
 
 This trial replaces the appearance of your own Gallant Shepherd. It keeps the original skeleton and normal movement. While the replacement is active, your own minion’s nameplate reads Rafi locally. Local appearance, walking and running worked in 0.0.18.0. A paired Lightless player confirmed the appearance in an earlier build.
 
@@ -14,7 +14,9 @@ The plugin saves its generated model and textures in `ARafiReborn.Generated` ins
 
 ## Sitting together
 
-With **Join /sit** enabled in `/rafi` (default), use `/sit`, `/lounge` or `/groundsit` while Rafi is still. He joins once for eight seconds without targeting. Moving interrupts the sit. This local reaction works independently of automatic idle sitting.
+With **Join /sit** enabled in `/rafi` (default), use `/sit`, `/lounge` or `/groundsit` while Rafi is still. He stays seated with you without targeting and has one 25% chance to lie down after 30 seconds. He gets up when you stand. Moving interrupts the sit. This local reaction works independently of automatic idle sitting.
+
+Choose **Test next shared sit** while standing, then use `/sit` or `/groundsit`. Rafi starts lying down after six seconds for this test. If he misses the emote or stops early, use **Copy sit result** before another test.
 
 ## Test sitting
 

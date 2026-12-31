@@ -42,7 +42,7 @@ public sealed partial class Plugin
     {
         renderGate.Cancel();
         var now=Environment.TickCount64;
-        if (stretch!=null && now-stretchStart>=stretch.Length*1000)
+        if (stretch!=null && (shared==null ? now-stretchStart>=stretch.Length*1000 : stretchFrames==0 && now-stretchStart>=3000))
             EndStretch(stretchFrames==0 ? "No eligible render callbacks on the framework thread." : "Test ended.");
         if (stretch!=null)
             renderGate.Arm(Environment.CurrentManagedThreadId,now);
@@ -61,7 +61,7 @@ public sealed partial class Plugin
             if (renderGate.Take(Environment.CurrentManagedThreadId,Environment.TickCount64) && stretch!=null)
                 UpdateStretch();
         }
-        catch (Exception) { renderGate.Cancel(); stretch=null; stretchStatus="Stretch stopped during rendering."; }
+        catch (Exception) { EndStretch("Stopped during rendering."); }
         return original(a1,a2,a3,a4);
     }
 }
