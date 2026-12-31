@@ -50,6 +50,7 @@ public class Preferences
     public const int DefaultHeight = 58;
     public bool Enabled { get; set; } = true;
     public bool IdleSit { get; set; } = true;
+    public bool JoinSit { get; set; } = true;
     public bool JoinStretch { get; set; } = true;
     private int height = DefaultHeight;
     public int HeightCm
@@ -62,6 +63,7 @@ public class Preferences
     {
         Enabled = true;
         IdleSit = true;
+        JoinSit = true;
         JoinStretch = true;
         HeightCm = DefaultHeight;
     }
@@ -140,6 +142,11 @@ public static class Report
 
 internal sealed class StretchTrigger
 {
+    internal static bool IsSit(ushort current, ushort sit, ushort ground)
+        => current!=0 && (current==sit || current==ground);
+
+    internal bool ObserveSit(nint player, bool sitting, bool available)
+        => Observe(player,sitting ? (ushort)1 : (ushort)0,1,available);
     private nint owner;
     private ushort previous;
     internal bool Observe(nint player, ushort current, ushort stretchId, bool available)

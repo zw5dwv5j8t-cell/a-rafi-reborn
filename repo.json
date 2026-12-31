@@ -8,15 +8,15 @@
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "AssemblyVersion": "0.0.0.0",
-    "TestingAssemblyVersion": "0.0.32.0",
+    "TestingAssemblyVersion": "0.0.33.0",
     "RepoUrl": "https://github.com/zw5dwv5j8t-cell/a-rafi-reborn",
     "TestingDalamudApiLevel": 15,
     "IsHide": false,
     "IsTestingExclusive": true,
-    "LastUpdate": "1798722460",
-    "TestingChangelog": "Rafi now settles down with his chin on the ground after about one in four automatic sits. Use /rafi > Test sit to rest for an immediate preview. Local playback only.",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.32.0/ARafiReborn.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.32.0/ARafiReborn.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.32.0/ARafiReborn.zip"
+    "LastUpdate": "1798722770",
+    "TestingChangelog": "Rafi joins /sit, /lounge and /groundsit for one eight-second sit. No targeting needed. Toggle Join /sit in /rafi. Local playback only.",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.33.0/ARafiReborn.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.33.0/ARafiReborn.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/zw5dwv5j8t-cell/a-rafi-reborn/testing/repository/0.0.33.0/ARafiReborn.zip"
   }
 ]

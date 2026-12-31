@@ -109,7 +109,7 @@ public sealed partial class Plugin
         if (ImGui.Button("Copy stretch result"))
             ImGui.SetClipboardText($"Rafi stretch {typeof(Plugin).Assembly.GetName().Version} | Penumbra {penumbra} | Scanner copy {scanner.IsCopy}\n"+
                 $"Check: {(stretchCheck.Length==0 ? "Not run" : stretchCheck)}\n"+
-                $"Join: {config.JoinStretch}, emote ID: {stretchEmote?.ToString() ?? "unchecked"}, source: {stretchSource}, reaction: {reaction}, pet ID: {petEmote}\n"+
+                $"Join: {config.JoinStretch}, emote ID: {stretchEmote?.ToString() ?? "unchecked"}, source: {stretchSource}, reaction: {reaction}, pet ID: {petEmote}, join sit: {config.JoinSit}, sit ID: {sitEmote}, groundsit ID: {groundSitEmote}\n"+
                 $"Last test: {(stretchStatus.Length==0 ? "Not run" : stretchStatus)}\n"+
                 $"Render calls: {renderCalls}, off framework thread: {otherThreads}");
         if (stretchCheck.Length>0) ImGui.TextWrapped(stretchCheck);

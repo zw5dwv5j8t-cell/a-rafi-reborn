@@ -98,10 +98,22 @@ Check(!trigger.Observe(1,0,9,true) && trigger.Observe(1,9,9,true),"join next str
 Check(!trigger.Observe(1,0,9,true) && !trigger.Observe(2,9,9,true),"no stale character trigger");
 Check(!trigger.Observe(0,0,0,false) && !trigger.Observe(2,9,9,true),"no replay on resummon");
 var p = new Preferences();
+var sitEdge=new StretchTrigger();
+Check(p.JoinSit && legacyPrefs.JoinSit,"join sit by default");
+bool Join(nint actor,ushort id,bool enabled=true) =>
+    sitEdge.ObserveSit(actor,StretchTrigger.IsSit(id,50,52),enabled);
+Check(PetRules.MatchesCommand("/sit","/lounge","/sit") && PetRules.MatchesCommand("/lounge","/lounge","/sit"),"sit aliases");
+Check(!Join(1,0) && Join(1,50),"join sit on entry");
+Check(!Join(1,50) && !Join(1,52) && !Join(2,52),"no restart or actor transfer");
+Check(!Join(2,157) && !Join(2,50,false) && !Join(2,50),"ignore other emotes and disabled entry");
+Check(!Join(2,0) && Join(2,52) && !Join(2,50),"ground sit after release");
+Check(!StretchTrigger.IsSit(0,0,0) && StretchTrigger.IsSit(52,0,52) && StretchTrigger.IsSit(50,50,0),"independent sit lookups");
+p.JoinSit=false;
+Check(!JsonConvert.DeserializeObject<Preferences>(JsonConvert.SerializeObject(p))!.JoinSit,"persist join sit off");
 Check(p.JoinStretch,"join by default");
 p.JoinStretch=false;
 p.Reset();
-Check(p.JoinStretch,"restore join default");
+Check(p.JoinStretch && p.JoinSit,"restore join defaults");
 Check(p.Enabled && p.HeightCm == 58, "defaults");
 Check(!p.Matches(13,1,1,13,true) && !p.Matches(549,1,1,549,true),"previous hosts unchanged");
 var sourceModel=Asset("Shepherd.mdl");

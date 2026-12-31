@@ -11,7 +11,18 @@ public sealed partial class Plugin
     private long nextIdleSample;
     private bool SittingIdle => stretch!=null && stretchSource=="Idle";
     private readonly StretchTrigger trigger=new();
-    private ushort? stretchEmote, petEmote;
+    private ushort? stretchEmote, petEmote, sitEmote, groundSitEmote;
+    private readonly StretchTrigger sitTrigger=new();
+    private nint sitOwner;
+    private System.Numerics.Vector3 sitOrigin;
+    private bool JoiningSit => stretch!=null && stretchSource=="/sit";
+
+    private ushort FindSit()
+    {
+        var id=FindEmote("/sit");
+        return id!=0 ? id : FindEmote("/lounge");
+    }
+
     private readonly StretchTrigger petTrigger=new();
     private Reaction reaction;
     private string stretchSource="None";
@@ -35,15 +46,31 @@ public sealed partial class Plugin
         {
             stretchEmote ??= FindEmote("/stretch");
             petEmote ??= FindEmote("/pet");
+            sitEmote ??= FindSit();
+            groundSitEmote ??= FindEmote("/groundsit");
             var player=objects.LocalPlayer;
             if (player==null || !player.IsValid() || player.Address==0)
             {
                 CancelIdle();
                 trigger.Observe(0,0,0,false);
                 petTrigger.Observe(0,0,0,false);
+                sitTrigger.Observe(0,0,0,false);
+                if (JoiningSit) EndStretch("Owner unavailable.");
                 return;
             }
             var current=((NativeCharacter*)player.Address)->EmoteController.EmoteId;
+            bool sitting=StretchTrigger.IsSit(current,sitEmote.Value,groundSitEmote.Value);
+            if (JoiningSit && (!config.JoinSit || player.Address!=sitOwner || !player.IsTargetable ||
+                !(System.Numerics.Vector3.DistanceSquared(player.Position,sitOrigin)<0.0025f) ||
+                (current!=0 && !sitting)))
+                EndStretch("Shared sit interrupted.");
+            if (sitTrigger.ObserveSit(player.Address,sitting,
+                config.JoinSit && player.IsTargetable && (stretch==null || SittingIdle)))
+            {
+                sitOwner=player.Address;
+                sitOrigin=player.Position;
+                StartStretch("/sit",Reaction.Sit);
+            }
             if (trigger.Observe(player.Address,current,stretchEmote.Value,config.JoinStretch && (stretch==null || SittingIdle)))
                 StartStretch("/stretch");
             if (petTrigger.Observe(player.Address,current,petEmote.Value,(stretch==null || SittingIdle)) &&
@@ -74,7 +101,12 @@ public sealed partial class Plugin
                 static () => Random.Shared.Next(5)<3))
                 StartStretch("Idle",IdleSitGate.Pick(Random.Shared.Next(4)));
         }
-        catch (Exception) { CancelIdle(); stretchStatus="Emote detection unavailable."; }
+        catch (Exception)
+        {
+            CancelIdle();
+            if (JoiningSit) EndStretch("Owner unavailable.");
+            stretchStatus="Emote detection unavailable.";
+        }
     }
 
     private void CancelIdle()
