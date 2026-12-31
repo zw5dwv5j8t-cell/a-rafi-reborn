@@ -30,6 +30,14 @@ Open `/rafi`, leave **Join /stretch** enabled (the default). Wait for Rafi to st
 
 **Check stretch** checks readiness. **Test stretch** plays the animation manually. If the emote fails, select **Copy stretch result** before trying the manual button so the report keeps the emote result. This experimental render hook may cause flicker or a crash. Use **Stop animation** to interrupt playback. If Rafi gets stuck, restore Gallant Shepherd and resummon.
 
+## How Rafi stretches with you
+
+The trick was timing. Our first version updated Rafi’s bones during the normal Dalamud framework update. We could see the values change in memory, but the stretch never appeared on screen. Moving the pose update to a [pre-render hook](ARafiReborn/StretchRender.cs) made it visible.
+
+When [the plugin detects `/stretch`](ARafiReborn/StretchEmote.cs), it checks your own Gallant Shepherd’s skeleton and records the direction to your character. We authored a 9.25-second clip for that rig, with 223 poses sampled at 24 Hz across 30 joints. At most once per framework frame, [the animation code](ARafiReborn/StretchClip.cs) interpolates joint positions and rotations, turns Rafi toward you and [writes the pose](ARafiReborn/StretchTest.cs) while preserving the game’s root transform.
+
+The stretch blends back into normal movement. If Rafi starts walking, playback stops. Lightless can share his appearance, but these live pose changes stay on your client.
+
 ## Local checks
 
 With .NET 10 and DALAMUD_HOME set to the API 15 assembly directory, run from this directory:
