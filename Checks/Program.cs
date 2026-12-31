@@ -5,6 +5,33 @@ using System;
 using System.IO;
 
 int count = 0;
+var idleGate=new IdleSitGate();
+int rolls=0;
+bool Sample(int second, float x=0, float z=0, int id=2)
+    => idleGate.TrySit(second*1000,1,new Vector3(x,0,0),id,new Vector3(0,0,z),()=>++rolls>1);
+for (int i=0;i<30;i++) Sample(i);
+Check(rolls==0 && !Sample(30) && rolls==1,"idle waits then can skip");
+for (int i=31;i<45;i++) Sample(i);
+Check(rolls==1 && Sample(45),"skipped sit retries once");
+Check(idleGate.OwnerStill(1,Vector3.Zero) && !idleGate.OwnerStill(2,Vector3.Zero)
+    && !idleGate.OwnerStill(1,new Vector3(.06f,0,0)),"owner identity and movement interrupt");
+for (int i=54;i<105;i++) Sample(i);
+Check(rolls==2 && Sample(105),"minute between idle starts");
+idleGate.Reset();
+for (int i=200;i<230;i++) Sample(i);
+Check(!Sample(230,0,1) && !Sample(231) && !Sample(232) && !Sample(233) && Sample(234),"wandering delays sit until paws settle");
+for (int i=300;i<330;i++) Sample(i);
+Check(!Sample(330,.1f),"owner movement restarts wait");
+for (int i=331;i<360;i++) Sample(i,.1f);
+Check(!Sample(360,.1f,0,3),"replacement dog restarts wait");
+for (int i=361;i<390;i++) Sample(i,.1f,0,3);
+Check(!Sample(392,.1f,0,3) && !Sample(393,float.NaN),"gap and invalid position reset");
+var legacyPrefs=JsonConvert.DeserializeObject<Preferences>("{}")!;
+Check(legacyPrefs.IdleSit,"existing settings opt into idle sit");
+legacyPrefs.IdleSit=false;
+Check(!JsonConvert.DeserializeObject<Preferences>(JsonConvert.SerializeObject(legacyPrefs))!.IdleSit,"idle switch persists");
+legacyPrefs.Reset();
+Check(legacyPrefs.IdleSit,"reset idle preference");
 var summon = new SummonGate();
 Check(!summon.Ready(0,0) && !summon.Ready(10,500) && !summon.Ready(10,1499),"wait for stable summon");
 Check(summon.Ready(10,1500) && !summon.Ready(10,4499),"throttle load retries");

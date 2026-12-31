@@ -130,7 +130,7 @@ public sealed partial class Plugin
         using var buffer=new MemoryStream();
         stream.CopyTo(buffer);
         stretchOrigin=dog.Position;
-        stretchTurn=stretchSource!="Manual" && objects.LocalPlayer is { } owner && owner.IsValid()
+        stretchTurn=reaction!=Reaction.Sit && stretchSource!="Manual" && objects.LocalPlayer is { } owner && owner.IsValid()
             ? StretchClip.FacingDelta(owner.Position-stretchOrigin,dog.Rotation) : 0;
         lastHead=null;
         stretchFrames=headChanges=0;

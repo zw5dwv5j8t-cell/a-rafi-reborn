@@ -118,6 +118,12 @@ public sealed partial class Plugin : IDalamudPlugin
                 pi.SavePluginConfig(config);
             }
             if (join && stretchEmote==0) ImGui.TextWrapped("Emote lookup unavailable. Toggle Join /stretch to retry.");
+            var idle=config.IdleSit;
+            if (ImGui.Checkbox("Sit occasionally while idle",ref idle))
+            {
+                config.IdleSit=idle;
+                pi.SavePluginConfig(config);
+            }
             TrialControls();
             StretchReportControls();
             ImGui.Separator();

@@ -1,10 +1,54 @@
 #nullable enable annotations
+using System.Numerics;
 namespace ARafiReborn;
+
+internal sealed class IdleSitGate
+{
+    private nint owner, dog;
+    private Vector3 ownerAnchor, dogAnchor;
+    private long ownerSince, dogSince, last, next;
+
+    internal void Reset() => owner=dog=0;
+
+    internal bool OwnerStill(nint id, Vector3 position)
+        => id!=0 && id==owner && Vector3.DistanceSquared(ownerAnchor,position)<0.0025f;
+
+    internal bool TrySit(long now, nint player, Vector3 position, nint companion, Vector3 paws,
+        System.Func<bool> choose)
+    {
+        if (player==0 || companion==0 || !float.IsFinite(position.LengthSquared()) ||
+            !float.IsFinite(paws.LengthSquared()))
+        {
+            Reset();
+            return false;
+        }
+        bool fresh=owner!=player || dog!=companion || now-last>1000;
+        last=now;
+        if (fresh || !OwnerStill(player,position))
+        {
+            owner=player;
+            ownerAnchor=position;
+            ownerSince=now;
+        }
+        if (fresh || Vector3.DistanceSquared(paws,dogAnchor)>=0.0025f)
+        {
+            dog=companion;
+            dogAnchor=paws;
+            dogSince=now;
+        }
+        if (now-ownerSince<30000 || now-dogSince<3000 || now<next) return false;
+        bool sit=choose();
+        next=now+(sit ? 60000 : 15000);
+        return sit;
+    }
+}
+
 
 public class Preferences
 {
     public const int DefaultHeight = 58;
     public bool Enabled { get; set; } = true;
+    public bool IdleSit { get; set; } = true;
     public bool JoinStretch { get; set; } = true;
     private int height = DefaultHeight;
     public int HeightCm
@@ -16,6 +60,7 @@ public class Preferences
     public void Reset()
     {
         Enabled = true;
+        IdleSit = true;
         JoinStretch = true;
         HeightCm = DefaultHeight;
     }
